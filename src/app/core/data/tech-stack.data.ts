@@ -6,20 +6,20 @@ export interface TechGroup {
 export const TECH_GROUPS: TechGroup[] = [
   {
     area: 'Backend Core',
-    techs: ['Java 17/21', 'Spring Boot 3', 'PostgreSQL', 'Docker & Containers'],
+    techs: ['Java 21', 'Spring Boot 3.5', 'PostgreSQL 16', 'Spring Security / JWT'],
   },
   {
     area: 'Frontend Moderno',
-    techs: ['Angular 17+', 'PrimeNG UI', 'Tailwind CSS', 'Sakai NG Template'],
+    techs: ['Angular 21/22 (Signals)', 'Tailwind CSS 4', 'Design Systems (M3)', 'OKLCH / CSS Tokens'],
   },
   {
-    area: 'Herramientas',
-    techs: ['Git & GitHub', 'Maven/Gradle', 'VS Code / IntelliJ', 'Linux Environment'],
+    area: 'Testing & Herramientas',
+    techs: ['JUnit 5 / Mockito', 'Vitest', 'Docker Compose', 'Postman / Bruno'],
   },
   {
-    area: 'Metodologías',
-    techs: ['Scrum', 'Arquitectura Limpia', 'RESTful APIs', 'Zen Minimalism'],
+    area: 'Arquitectura',
+    techs: ['Arquitectura Hexagonal', 'DDD', 'RESTful APIs', 'Git / GitHub'],
   },
 ];
 
-export const FEATURED_TECHS = ['Sakai NG', 'PrimeNG', 'PostgreSQL'];
+export const FEATURED_TECHS = ['Spring Boot', 'Angular', 'PostgreSQL'];

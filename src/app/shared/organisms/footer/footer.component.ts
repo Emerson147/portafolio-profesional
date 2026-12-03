@@ -35,7 +35,7 @@ import { TranslateService } from '../../../core/services/translate.service';
               <span class="hidden md:inline mx-2 opacity-30">•</span>
             </p>
             <p>
-              Built with Angular 18 <span class="mx-2 opacity-30">•</span> Deployed on Vercel
+              Built with Angular 21 <span class="mx-2 opacity-30">•</span> Deployed on Vercel
             </p>
           </div>
 

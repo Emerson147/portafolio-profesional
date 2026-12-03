@@ -110,7 +110,7 @@ interface TechCategory {
                     </div>
                     @if (item.years) {
                       <span class="text-[10px] text-stone-400 dark:text-stone-600 font-mono uppercase tracking-wider">
-                        {{ item.years }} AÑOS
+                        {{ item.years }} {{ item.years === 1 ? 'AÑO' : 'AÑOS' }}
                       </span>
                     }
                   </div>
@@ -218,10 +218,10 @@ export class StackSectionComponent implements OnDestroy, AfterViewInit {
       subtitle: '// server-side',
       icon: 'database',
       items: [
-        { name: 'Java 17/21', years: 2, iconKey: 'Java' },
-        { name: 'Spring Boot 3', years: 2, iconKey: 'Spring Boot' },
-        { name: 'PostgreSQL', years: 2, iconKey: 'PostgreSQL' },
-        { name: 'JWT Security', years: 2, iconKey: 'Docker' },
+        { name: 'Java 21', years: 2, iconKey: 'Java' },
+        { name: 'Spring Boot 3.5', years: 2, iconKey: 'Spring Boot' },
+        { name: 'PostgreSQL 16', years: 2, iconKey: 'PostgreSQL' },
+        { name: 'JUnit 5 / Mockito', years: 1, iconKey: 'Java' },
       ],
     },
     {
@@ -229,10 +229,10 @@ export class StackSectionComponent implements OnDestroy, AfterViewInit {
       subtitle: '// client-side',
       icon: 'layers',
       items: [
-        { name: 'Angular 17+', years: 2, iconKey: 'Angular' },
-        { name: 'Tailwind CSS', years: 2, iconKey: 'Tailwind' },
-        { name: 'PrimeNG', years: 2, iconKey: 'PrimeNG' },
-        { name: 'Astro', years: 1, iconKey: 'Astro' },
+        { name: 'Angular 21/22 (Signals)', years: 2, iconKey: 'Angular' },
+        { name: 'Tailwind CSS 4', years: 2, iconKey: 'Tailwind' },
+        { name: 'Design Systems (M3 / OKLCH)', years: 1, iconKey: 'Tailwind' },
+        { name: 'Vitest', years: 1, iconKey: 'Astro' },
       ],
     },
     {
@@ -240,10 +240,10 @@ export class StackSectionComponent implements OnDestroy, AfterViewInit {
       subtitle: '// devops & tools',
       icon: 'cloud',
       items: [
-        { name: 'Git/GitHub', years: 2, iconKey: 'Git' },
+        { name: 'Git / GitHub', years: 2, iconKey: 'Git' },
         { name: 'Linux', years: 2, iconKey: 'Linux' },
-        { name: 'Postman', years: 2, iconKey: 'AWS' }, // Fallback to AWS icon as a placeholder
-        { name: 'Docker', years: 1, iconKey: 'Docker' },
+        { name: 'Postman / Bruno', years: 2, iconKey: 'REST APIs' },
+        { name: 'Docker Compose', years: 1, iconKey: 'Docker' },
       ],
     },
     {
@@ -252,8 +252,8 @@ export class StackSectionComponent implements OnDestroy, AfterViewInit {
       icon: 'gitBranch',
       items: [
         { name: 'Scrum / Agile', years: 2, iconKey: 'Scrum' },
-        { name: 'Arquitectura Limpia', years: 2, iconKey: 'Clean Arch' },
-        { name: 'Diseño REST', years: 2, iconKey: 'REST APIs' },
+        { name: 'Arquitectura Hexagonal & DDD', years: 1, iconKey: 'Clean Arch' },
+        { name: 'Diseño REST & JWT', years: 2, iconKey: 'REST APIs' },
         { name: 'Git Flow', years: 2, iconKey: 'Git Flow' },
       ],
     },
