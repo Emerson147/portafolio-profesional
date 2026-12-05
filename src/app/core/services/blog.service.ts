@@ -6,7 +6,9 @@ import { BlogPost, BLOG_POSTS } from '../data/blog.data';
 })
 export class BlogService {
   getAll(): BlogPost[] {
-    return BLOG_POSTS.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    return [...BLOG_POSTS].sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+    );
   }
 
   getBySlug(slug: string): BlogPost | undefined {
@@ -14,7 +16,8 @@ export class BlogService {
   }
 
   getByTag(tag: string): BlogPost[] {
-    return BLOG_POSTS.filter((p) => p.tags.some((t) => t.toLowerCase() === tag.toLowerCase()));
+    const normalized = tag.toLowerCase();
+    return this.getAll().filter((p) => p.tags.some((t) => t.toLowerCase() === normalized));
   }
 
   getAllTags(): string[] {

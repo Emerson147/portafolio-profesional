@@ -2,137 +2,101 @@ import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { BlogService } from '../../core/services/blog.service';
+import { TranslateService } from '../../core/services/translate.service';
 import { BlogPost } from '../../core/data/blog.data';
+import { IconComponent } from '../../shared/atoms/icon/icon.component';
 
 @Component({
   selector: 'app-blog-list-page',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, IconComponent],
   template: `
-    <div class="min-h-screen bg-white dark:bg-stone-950 transition-colors duration-500">
-      <!-- Header -->
-      <header class="pt-32 pb-16 px-6 relative overflow-hidden">
-        <!-- Dot grid (light) -->
-        <div
-          class="absolute inset-0 opacity-[0.02] dark:opacity-0 pointer-events-none"
-          style="background-image: radial-gradient(circle at 1px 1px, #000 1px, transparent 0); background-size: 40px 40px;"
-        ></div>
-        <!-- Dot grid (dark) -->
-        <div
-          class="absolute inset-0 opacity-0 dark:opacity-[0.04] pointer-events-none"
-          style="background-image: radial-gradient(circle at 1px 1px, #fff 1px, transparent 0); background-size: 40px 40px;"
-        ></div>
-
-        <div class="max-w-5xl mx-auto relative z-10">
-          <!-- Back to home -->
+    <main id="main-content" class="min-h-screen bg-surface text-main">
+      <!-- Masthead (direct to content, no hero banner) -->
+      <header class="pt-10 pb-8 px-6 border-b border-outline-sub/60">
+        <div class="max-w-5xl mx-auto">
           <a
             routerLink="/"
-            class="inline-flex items-center gap-2 text-xs font-mono text-stone-400 dark:text-stone-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors mb-10 group"
+            class="inline-flex items-center gap-2 font-mono text-label-md text-muted hover:text-primary transition-colors mb-6 focus-ring-m3 rounded-m3-sm"
           >
-            <svg
-              class="w-3 h-3 group-hover:-translate-x-1 transition-transform"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M15 19l-7-7 7-7"
-              />
-            </svg>
-            // volver al portafolio
+            <app-icon name="arrowBack" [size]="16" />
+            {{ i18n.t().blog.back }}
           </a>
 
-          <div class="flex items-start gap-6">
-            <span class="text-5xl md:text-6xl">🌿</span>
-            <div>
-              <span
-                class="text-emerald-600 font-mono font-bold text-xs tracking-widest uppercase mb-3 block"
-              >
-                // Jardín Digital
-              </span>
-              <h1
-                class="text-4xl md:text-6xl font-bold text-stone-900 dark:text-stone-50 leading-tight tracking-tight"
-              >
-                Notas &<br />
-                <span
-                  class="text-transparent bg-clip-text bg-linear-to-r from-emerald-600 to-teal-500"
-                  >Reflexiones</span
-                >
-              </h1>
-              <p class="mt-4 text-stone-500 dark:text-stone-400 max-w-xl leading-relaxed">
-                Un espacio donde cultivo ideas sobre desarrollo de software, arquitectura y
-                aprendizajes del mundo real. Los artículos crecen con el tiempo.
-              </p>
-            </div>
-          </div>
+          <h1 class="text-display-sm-emphasized md:text-display-md-emphasized text-main tracking-tight">
+            {{ i18n.t().blog.title }}
+          </h1>
+          <p class="mt-3 text-body-lg text-muted max-w-2xl leading-relaxed">
+            {{ i18n.t().blog.subtitle }}
+          </p>
 
-          <!-- Status legend -->
-          <div class="flex flex-wrap gap-4 mt-10">
-            <div class="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
-              <span>🌱</span><span class="font-mono">Semilla — idea inicial</span>
-            </div>
-            <div class="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
-              <span>🌿</span><span class="font-mono">Creciendo — en desarrollo</span>
-            </div>
-            <div class="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
-              <span>🌲</span><span class="font-mono">Perenne — artículo maduro</span>
-            </div>
+          <!-- Legend -->
+          <div class="flex flex-wrap gap-5 mt-6 text-body-sm text-muted font-mono">
+            <span>🌱 {{ i18n.t().blog.status_seed }}</span>
+            <span>🌿 {{ i18n.t().blog.status_growing }}</span>
+            <span>🌲 {{ i18n.t().blog.status_evergreen }}</span>
           </div>
         </div>
       </header>
 
       <!-- Filters & Search -->
-      <div class="px-6 pb-8 border-b border-stone-100 dark:border-stone-800">
-        <div class="max-w-5xl mx-auto">
-          <!-- Search -->
-          <div class="relative mb-6">
-            <svg
-              class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
+      <div class="px-6 py-7 border-b border-outline-sub/60 bg-surface-low/50">
+        <div class="max-w-5xl mx-auto space-y-5">
+          <search class="block relative max-w-md">
+            <label for="blog-search" class="sr-only">{{ i18n.t().blog.search_label }}</label>
+            <app-icon
+              name="search"
+              [size]="18"
+              class="absolute left-4 top-1/2 -translate-y-1/2 text-muted pointer-events-none"
+            />
             <input
-              type="text"
-              placeholder="Buscar artículos..."
+              id="blog-search"
+              type="search"
+              [placeholder]="i18n.t().blog.search_placeholder"
               [value]="searchQuery()"
               (input)="onSearch($event)"
-              class="w-full max-w-md pl-11 pr-4 py-3 bg-white/40 dark:bg-[#0a0a0a]/40 backdrop-blur-md border border-stone-200/50 dark:border-white/5 rounded-xl text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 focus:outline-none focus:border-emerald-500/50 focus:bg-white/60 dark:focus:bg-[#111]/60 transition-all text-sm"
+              class="w-full min-h-11 pl-11 pr-4 py-2.5 bg-surface-lowest border border-outline-sub/80 rounded-m3-full text-body-md text-main placeholder:text-muted/60 focus:border-primary focus:outline-none transition-colors duration-200"
             />
-          </div>
+          </search>
 
-          <!-- Tag filters -->
-          <div class="flex flex-wrap gap-2">
+          <!-- Clean Individual M3 Tag Filters (avoids bloated multi-row outer cage) -->
+          <div
+            class="flex flex-wrap gap-2"
+            role="group"
+            [attr.aria-label]="i18n.t().blog.search_label"
+          >
             <button
+              type="button"
               (click)="setActiveTag(null)"
-              [class]="
-                'px-4 py-1.5 rounded-full text-xs font-mono transition-all backdrop-blur-sm ' +
-                (activeTag() === null
-                  ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900'
-                  : 'bg-white/50 dark:bg-[#111]/50 border border-stone-200/50 dark:border-white/5 text-stone-600 dark:text-stone-400 hover:border-emerald-500/30')
-              "
+              [attr.aria-pressed]="activeTag() === null"
+              class="m3-tag-pill state-layer focus-ring-m3 min-h-9 px-4 font-mono text-label-md cursor-pointer"
+              [class.bg-primary]="activeTag() === null"
+              [class.text-on-primary]="activeTag() === null"
+              [class.rounded-m3-full]="activeTag() === null"
+              [class.font-semibold]="activeTag() === null"
+              [class.bg-surface-low]="activeTag() !== null"
+              [class.text-muted]="activeTag() !== null"
+              [class.hover:text-main]="activeTag() !== null"
+              [class.hover:bg-surface-box]="activeTag() !== null"
+              [class.rounded-m3-md]="activeTag() !== null"
             >
-              Todos ({{ allPosts().length }})
+              {{ i18n.t().blog.all_tag }} ({{ allPosts().length }})
             </button>
             @for (tag of allTags(); track tag) {
               <button
+                type="button"
                 (click)="setActiveTag(tag)"
-                [class]="
-                  'px-4 py-1.5 rounded-full text-xs font-mono transition-all border backdrop-blur-sm ' +
-                  (activeTag() === tag
-                    ? 'bg-emerald-600 text-white border-emerald-600'
-                    : 'bg-white/30 dark:bg-transparent border-stone-200/50 dark:border-white/5 text-stone-600 dark:text-stone-400 hover:border-emerald-500/30 hover:bg-white/50 dark:hover:bg-[#111]/50 hover:text-emerald-600 dark:hover:text-emerald-400')
-                "
+                [attr.aria-pressed]="activeTag() === tag"
+                class="m3-tag-pill state-layer focus-ring-m3 min-h-9 px-4 font-mono text-label-md cursor-pointer"
+                [class.bg-primary]="activeTag() === tag"
+                [class.text-on-primary]="activeTag() === tag"
+                [class.rounded-m3-full]="activeTag() === tag"
+                [class.font-semibold]="activeTag() === tag"
+                [class.bg-surface-low]="activeTag() !== tag"
+                [class.text-muted]="activeTag() !== tag"
+                [class.hover:text-main]="activeTag() !== tag"
+                [class.hover:bg-surface-box]="activeTag() !== tag"
+                [class.rounded-m3-md]="activeTag() !== tag"
               >
                 {{ tag }}
               </button>
@@ -142,108 +106,78 @@ import { BlogPost } from '../../core/data/blog.data';
       </div>
 
       <!-- Posts Grid -->
-      <main class="px-6 py-16 relative z-10">
+      <section class="px-6 py-12 md:py-16">
         <div class="max-w-5xl mx-auto">
           @if (filteredPosts().length === 0) {
-            <div class="text-center py-24">
-              <span class="text-5xl mb-4 block">🔍</span>
-              <p class="text-stone-500 dark:text-stone-400 font-mono text-sm">
-                // No se encontraron artículos
+            <div class="text-center py-20 rounded-[28px] bg-surface-low">
+              <p class="text-body-lg text-muted font-mono">
+                {{ i18n.t().blog.no_results }}
               </p>
             </div>
           } @else {
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               @for (post of filteredPosts(); track post.slug) {
                 <article
-                  class="group relative bg-white/40 dark:bg-[#0a0a0a]/40 backdrop-blur-md border border-stone-200/50 dark:border-white/5 rounded-2xl p-6 hover:border-emerald-500/30 hover:bg-white/60 dark:hover:bg-[#111]/60 hover:shadow-2xl hover:shadow-emerald-500/5 transition-all duration-500 cursor-pointer"
+                  class="card-tonal rounded-[28px] p-7 flex flex-col justify-between gap-5 group"
                 >
-                  <!-- Status badge -->
-                  <div class="flex items-center justify-between mb-4">
-                    <span class="text-2xl">{{ getStatusEmoji(post.status) }}</span>
-                    <span class="text-xs font-mono text-stone-400 dark:text-stone-500">
-                      {{ post.readTime }} min lectura
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-4 font-mono text-label-md text-muted">
+                      <span>{{ getStatusEmoji(post.status) }} {{ getStatusLabel(post.status) }}</span>
+                      <span>{{ post.readTime }} {{ i18n.t().blog.read_time }}</span>
+                    </div>
+
+                    <h2 class="text-title-lg-emphasized text-main mb-2 group-hover:text-primary transition-colors">
+                      {{ post.title }}
+                    </h2>
+
+                    <p class="text-body-md text-muted leading-relaxed line-clamp-3 mb-4">
+                      {{ post.excerpt }}
+                    </p>
+
+                    <p class="font-mono text-label-md text-muted">
+                      {{ post.tags.slice(0, 3).join(' · ') }}
+                    </p>
+                  </div>
+
+                  <div class="flex items-center justify-between pt-4 border-t border-outline-sub/55 font-mono text-label-md">
+                    <span class="text-muted">{{ formatDate(post.date) }}</span>
+                    <span class="text-primary font-semibold inline-flex items-center gap-1" aria-hidden="true">
+                      {{ i18n.t().blog.read }}
+                      <app-icon name="arrowUpRight" [size]="14" />
                     </span>
                   </div>
 
-                  <!-- Cover emoji -->
-                  <div class="text-4xl mb-4">{{ post.coverEmoji }}</div>
-
-                  <!-- Title -->
-                  <h2
-                    class="text-lg font-bold text-stone-900 dark:text-stone-100 mb-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors leading-snug"
-                  >
-                    {{ post.title }}
-                  </h2>
-
-                  <!-- Excerpt -->
-                  <p
-                    class="text-sm text-stone-500 dark:text-stone-400 leading-relaxed mb-4 line-clamp-3"
-                  >
-                    {{ post.excerpt }}
-                  </p>
-
-                  <!-- Tags -->
-                  <div class="flex flex-wrap gap-1.5 mb-4">
-                    @for (tag of post.tags.slice(0, 3); track tag) {
-                      <span
-                        class="text-xs px-2 py-0.5 bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400 rounded font-mono"
-                      >
-                        {{ tag }}
-                      </span>
-                    }
-                  </div>
-
-                  <!-- Footer -->
-                  <div
-                    class="flex items-center justify-between pt-4 border-t border-stone-100 dark:border-stone-800"
-                  >
-                    <span class="text-xs text-stone-400 dark:text-stone-500 font-mono">
-                      {{ formatDate(post.date) }}
-                    </span>
-                    <a
-                      [routerLink]="['/blog', post.slug]"
-                      class="text-xs font-mono text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 flex items-center gap-1 transition-colors"
-                    >
-                      Leer
-                      <svg
-                        class="w-3 h-3 group-hover:translate-x-1 transition-transform"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                          d="M9 5l7 7-7 7"
-                        />
-                      </svg>
-                    </a>
-                  </div>
-
-                  <!-- Invisible full-card link -->
                   <a
                     [routerLink]="['/blog', post.slug]"
-                    class="absolute inset-0 rounded-2xl"
-                    aria-label="{{ post.title }}"
+                    class="focus-ring-m3 absolute inset-0 rounded-[28px]"
+                    [attr.aria-label]="post.title"
                   ></a>
                 </article>
               }
             </div>
 
-            <p class="text-center text-xs font-mono text-stone-400 dark:text-stone-600 mt-12">
-              // {{ filteredPosts().length }} artículo{{ filteredPosts().length !== 1 ? 's' : '' }}
-              en el jardín
+            <p class="text-center font-mono text-label-md text-muted mt-10">
+              {{ filteredPosts().length }}
+              {{
+                filteredPosts().length === 1
+                  ? i18n.t().blog.count_singular
+                  : i18n.t().blog.count_plural
+              }}
             </p>
           }
         </div>
-      </main>
-    </div>
+      </section>
+    </main>
   `,
   styles: [
     `
       :host {
         display: block;
+      }
+      .m3-tag-pill {
+        transition-property: border-radius, background-color, color;
+        transition-duration: var(--md-sys-motion-spring-expressive-fast-spatial-duration);
+        transition-timing-function: var(--md-sys-motion-spring-expressive-fast-spatial);
       }
       .line-clamp-3 {
         display: -webkit-box;
@@ -256,6 +190,7 @@ import { BlogPost } from '../../core/data/blog.data';
 })
 export class BlogListPageComponent implements OnInit {
   private blogService = inject(BlogService);
+  i18n = inject(TranslateService);
 
   allPosts = signal<BlogPost[]>([]);
   allTags = signal<string[]>([]);
@@ -305,8 +240,20 @@ export class BlogListPageComponent implements OnInit {
     }
   }
 
+  getStatusLabel(status: BlogPost['status']): string {
+    switch (status) {
+      case 'seed':
+        return this.i18n.t().blog.status_label_seed;
+      case 'growing':
+        return this.i18n.t().blog.status_label_growing;
+      case 'evergreen':
+        return this.i18n.t().blog.status_label_evergreen;
+    }
+  }
+
   formatDate(dateStr: string): string {
-    return new Date(dateStr).toLocaleDateString('es-PE', {
+    const locale = this.i18n.lang() === 'es' ? 'es-PE' : 'en-US';
+    return new Date(dateStr).toLocaleDateString(locale, {
       year: 'numeric',
       month: 'short',
       day: 'numeric',

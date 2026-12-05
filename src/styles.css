@@ -4,188 +4,612 @@
 /* Enable dark mode via class on <html> */
 @variant dark (&:where(.dark, .dark *));
 
-@theme {
-  /* Colors - Vibrant Neon Palette */
-  --color-neon-cyan: oklch(85% 0.15 200);
-  --color-neon-purple: oklch(75% 0.2 280);
-  --color-neon-pink: oklch(75% 0.22 320);
-  --color-neon-lime: oklch(90% 0.18 130);
-  --color-neon-orange: oklch(80% 0.18 50);
-  
-  /* Primary palette - más viva */
-  --color-primary: oklch(75% 0.18 160);
-  --color-secondary: oklch(70% 0.15 220);
-  --color-accent: oklch(80% 0.2 180);
-  
-  /* Stone scale */
-  --color-stone-50: oklch(98% 0.01 100);
-  --color-stone-100: oklch(96% 0.01 100);
-  --color-stone-200: oklch(90% 0.01 100);
-  --color-stone-300: oklch(80% 0.01 100);
-  --color-stone-400: oklch(70% 0.01 100);
-  --color-stone-500: oklch(55% 0.01 100);
-  --color-stone-600: oklch(45% 0.01 100);
-  --color-stone-700: oklch(35% 0.01 100);
-  --color-stone-800: oklch(25% 0.01 100);
-  --color-stone-900: oklch(15% 0.01 100);
-  --color-stone-950: oklch(8% 0.01 100);
+/* M3 Expressive Foundations */
+@import './styles/_token.css';
+@import './styles/_shape.css';
+@import './styles/_motion.css';
+@import './styles/_elevation.css';
+@import './styles/_typography.css';
+@import './styles/_interaction.css';
+@import './styles/_theme.css';
 
-  /* Typography */
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-
-  /* Border radius */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.5rem;
-  --radius-3xl: 2rem;
-  --radius-full: 9999px;
-}
-
-/* Enhanced animations */
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-20px); }
-}
-
-@keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 20px oklch(75% 0.18 160 / 0.4); }
-  50% { box-shadow: 0 0 40px oklch(75% 0.18 160 / 0.7); }
-}
-
-@keyframes gradient-shift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-@keyframes shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-
-/* Custom utilities */
-@layer utilities {
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
-  }
-  .animate-glow {
-    animation: glow-pulse 2s ease-in-out infinite;
-  }
-  .animate-gradient {
-    background-size: 200% 200%;
-    animation: gradient-shift 8s ease infinite;
-  }
-  .animate-shimmer {
-    overflow: hidden;
-    position: relative;
-  }
-  .animate-shimmer::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-    animation: shimmer 2s infinite;
-  }
-  
-  /* Glass morphism */
-  .glass {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-  }
-  .dark .glass {
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
-  
-  /* Gradient text */
-  .text-gradient {
-    background: linear-gradient(135deg, oklch(35% 0.01 100), oklch(15% 0.01 100));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  .dark .text-gradient {
-    background: linear-gradient(135deg, oklch(98% 0.01 100), oklch(70% 0.01 100));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  
-  /* Text sizes - fluid typography */
-  .text-fluid-h1 {
-    font-size: clamp(2.5rem, 5vw + 1rem, 6rem);
-    line-height: 1.1;
-  }
-  .text-fluid-h2 {
-    font-size: clamp(2rem, 4vw + 0.5rem, 4rem);
-    line-height: 1.15;
-  }
-  .text-fluid-h3 {
-    font-size: clamp(1.5rem, 3vw + 0.5rem, 2.5rem);
-    line-height: 1.2;
-  }
-}
-
+/* ==========================================================================
+   BASE DOCUMENT SURFACES & TYPOGRAPHY
+   ========================================================================== */
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 4.75rem;
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+}
+
+section[id],
+main[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-size: var(--md-sys-typescale-label-large-size);
+  font-weight: var(--md-sys-typescale-label-large-emphasized-weight);
+  text-decoration: none;
+  box-shadow: var(--md-sys-elevation-level2);
+}
+
+.skip-link:not(:focus-visible) {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+  white-space: nowrap;
 }
 
 body {
   margin: 0;
   padding: 0;
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-plain);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-html.dark {
-  background-color: #0c0a09;
-  color: #e7e5e4;
-}
-
-/* ============================================
-   Accessibility (a11y) Global Styles
-   ============================================ */
-
-/* Screen-reader-only utility */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
+/* Google Material Symbols Outlined (bounded to 1em to avoid ligature FOUT layout shift) */
+.material-symbols-outlined {
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1em;
+  block-size: 1em;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
+  line-height: 1;
+  vertical-align: middle;
+  user-select: none;
+  flex-shrink: 0;
+  transition: font-variation-settings 220ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Global focus-visible: only shows ring when navigating by keyboard, not mouse */
+.material-symbols-outlined.ms-filled,
+.group:hover .material-symbols-outlined.ms-hover-fill {
+  font-variation-settings:
+    'FILL' 1,
+    'wght' 500,
+    'GRAD' 0,
+    'opsz' 24;
+}
+
+/* ==========================================================================
+   GLOBAL ACCESSIBILITY FOCUS RING (Token-backed)
+   ========================================================================== */
 :focus-visible {
-  outline: 2px solid oklch(75% 0.18 160);
-  outline-offset: 3px;
-  border-radius: 4px;
+  outline: 2px solid transparent;
+  box-shadow:
+    0 0 0 2px var(--md-sys-color-surface),
+    0 0 0 4px var(--md-sys-color-primary);
+  border-radius: var(--md-sys-shape-corner-extra-small);
 }
 
-/* Remove default outline for mouse users */
 :focus:not(:focus-visible) {
   outline: none;
+  box-shadow: none;
 }
 
-/* Respect reduced motion preference */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+}
+
+/* ==========================================================================
+   M3 EXPRESSIVE COMPONENT UTILITIES (.btn-m3, .card-interactive)
+   ========================================================================== */
+:root {
+  --md-comp-button-shape-pill: 24px;
+}
+
+@layer components {
+  .btn-m3 {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 40px;
+    padding: 0.625rem 1.5rem;
+    /* Bounded pill radius avoids 9999px -> 12px negative overshoot clamping */
+    border-radius: var(--md-comp-button-shape-pill, 24px);
+    font-family: var(--md-sys-typescale-label-large-font);
+    font-size: var(--md-sys-typescale-label-large-size);
+    font-weight: var(--md-sys-typescale-label-large-emphasized-weight);
+    line-height: var(--md-sys-typescale-label-large-line-height);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking);
+    cursor: pointer;
+    user-select: none;
+    text-decoration: none;
+    transition:
+      background-color var(--md-sys-motion-duration-short4, 200ms) var(--md-sys-motion-easing-standard),
+      border-color var(--md-sys-motion-duration-short4, 200ms) var(--md-sys-motion-easing-standard),
+      color var(--md-sys-motion-duration-short4, 200ms) var(--md-sys-motion-easing-standard),
+      box-shadow var(--md-sys-motion-duration-short4, 200ms) var(--md-sys-motion-easing-standard),
+      border-radius var(--md-sys-motion-duration-short4, 200ms)
+        var(--md-sys-motion-spring-expressive-fast-spatial-curve, cubic-bezier(0.42, 1.67, 0.21, 0.9)),
+      transform var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-spring);
+  }
+
+  .btn-m3::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-linear);
+  }
+
+  .btn-m3:hover:not(:disabled)::before {
+    opacity: var(--md-sys-state-hover-state-layer-opacity);
+  }
+
+  .btn-m3:focus-visible::before {
+    opacity: var(--md-sys-state-focus-state-layer-opacity);
+  }
+
+  .btn-m3:active:not(:disabled) {
+    border-radius: var(--md-sys-shape-corner-medium);
+    transform: scale(0.975);
+  }
+
+  .btn-m3:active:not(:disabled)::before {
+    opacity: var(--md-sys-state-pressed-state-layer-opacity);
+  }
+
+  .btn-m3:disabled {
+    cursor: not-allowed;
+    opacity: var(--md-sys-state-disabled-content-opacity);
+  }
+
+  .btn-m3-filled {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+  }
+
+  .btn-m3-filled:hover:not(:disabled) {
+    box-shadow: var(--md-sys-elevation-level1);
+  }
+
+  .btn-m3-tonal {
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  .btn-m3-outlined {
+    background-color: transparent;
+    color: var(--md-sys-color-on-surface);
+    border: 1px solid var(--md-sys-color-outline-variant);
+  }
+
+  .btn-m3-outlined:hover:not(:disabled) {
+    border-color: var(--md-sys-color-outline);
+  }
+
+  .btn-m3-text {
+    background-color: transparent;
+    color: var(--md-sys-color-primary);
+    padding-inline: 1rem;
+  }
+
+  .card-interactive {
+    position: relative;
+    border-radius: var(--md-sys-shape-corner-large);
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    box-shadow: var(--md-sys-elevation-level0);
+    transition-property: transform, border-radius, box-shadow, border-color, background-color;
+    transition-duration: var(--md-sys-motion-spring-default-spatial-duration);
+    transition-timing-function: var(--md-sys-motion-spring-default-spatial);
+  }
+
+  .card-interactive:hover {
+    background-color: var(--md-sys-color-surface-container);
+    border-color: var(--md-sys-color-outline);
+    box-shadow: var(--md-sys-elevation-level2);
+    transform: translateY(-2px);
+  }
+
+  .card-interactive:active {
+    transform: translateY(0) scale(0.99);
+    box-shadow: var(--md-sys-elevation-level1);
+  }
+
+  /* M3 Expressive borderless tonal surface + connected segmented filters */
+  .card-tonal {
+    position: relative;
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    background-color: var(--md-sys-color-surface-container-low);
+    box-shadow: var(--md-sys-elevation-level0);
+    transition-property: transform, border-radius, box-shadow, background-color;
+    transition-duration: var(--md-sys-motion-spring-default-spatial-duration);
+    transition-timing-function: var(--md-sys-motion-spring-default-spatial);
+  }
+
+  .card-tonal:hover {
+    background-color: var(--md-sys-color-surface-container);
+    box-shadow: var(--md-sys-elevation-level1);
+    transform: translateY(-2px);
+  }
+
+  .card-tonal:active {
+    border-radius: var(--md-sys-shape-corner-large-increased);
+    transform: translateY(0) scale(0.992);
+  }
+
+  /* M3 Expressive Round Connected Button Group (m3.material.io/components/button-groups/specs) */
+  .m3-btn-group {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 2px;
+    padding-block: 4px;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .m3-btn-group::-webkit-scrollbar {
+    display: none;
+  }
+
+  .m3-btn-group-item {
+    --_m3-item-px: 18px;
+    --_m3-expand: 0px;
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-inline-size: 48px;
+    min-block-size: 40px;
+    padding-inline: max(8px, calc(var(--_m3-item-px) + var(--_m3-expand)));
+    white-space: nowrap;
+    flex-shrink: 0;
+    border-radius: var(--md-sys-shape-corner-small, 8px);
+    background-color: var(--md-sys-color-surface-container-low);
+    color: var(--md-sys-color-on-surface-variant);
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--md-sys-motion-spring-expressive-fast-effects-duration, 150ms)
+        var(--md-sys-motion-spring-expressive-fast-effects-curve, cubic-bezier(0.31, 0.94, 0.34, 1)),
+      color var(--md-sys-motion-spring-expressive-fast-effects-duration, 150ms)
+        var(--md-sys-motion-spring-expressive-fast-effects-curve, cubic-bezier(0.31, 0.94, 0.34, 1)),
+      box-shadow var(--md-sys-motion-duration-short4, 200ms) var(--md-sys-motion-easing-standard),
+      border-radius var(--md-sys-motion-spring-expressive-fast-spatial-duration, 350ms)
+        var(--md-sys-motion-spring-expressive-fast-spatial-curve, cubic-bezier(0.42, 1.67, 0.21, 0.9)),
+      padding-inline var(--md-sys-motion-spring-expressive-fast-spatial-duration, 350ms)
+        var(--md-sys-motion-spring-expressive-fast-spatial-curve, cubic-bezier(0.42, 1.67, 0.21, 0.9)),
+      transform var(--md-sys-motion-spring-expressive-fast-spatial-duration, 350ms)
+        var(--md-sys-motion-spring-expressive-fast-spatial-curve, cubic-bezier(0.42, 1.67, 0.21, 0.9));
+  }
+
+  .m3-btn-group-item:first-child {
+    border-start-start-radius: var(--md-comp-button-shape-pill, 24px);
+    border-end-start-radius: var(--md-comp-button-shape-pill, 24px);
+  }
+
+  .m3-btn-group-item:last-child {
+    border-start-end-radius: var(--md-comp-button-shape-pill, 24px);
+    border-end-end-radius: var(--md-comp-button-shape-pill, 24px);
+  }
+
+  /* Connected Group Selected State (full bounded pill + brand contrast) */
+  .m3-btn-group-item[aria-pressed='true'],
+  .m3-btn-group-item[aria-selected='true'] {
+    border-radius: var(--md-comp-button-shape-pill, 24px);
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    font-weight: 600;
+  }
+
+  @media (hover: hover) {
+    .m3-btn-group-item:hover:not(:disabled):not(:active) {
+      --_m3-expand: 2px;
+    }
+
+    .m3-btn-group-item:not([aria-pressed='true']):hover:not(:disabled):not(:active) {
+      border-radius: var(--md-sys-shape-corner-medium, 12px);
+      color: var(--md-sys-color-on-surface);
+      background-color: var(--md-sys-color-surface-container-high);
+    }
+
+    .m3-btn-group-item:has(+ .m3-btn-group-item:hover:not(:disabled):not(:active)),
+    .m3-btn-group-item:hover:not(:disabled):not(:active) + .m3-btn-group-item {
+      --_m3-expand: -1px;
+    }
+  }
+
+  /* M3 Expressive Press Expansion & Immediate Neighbor Compression (+6px active, -3px neighbors) */
+  .m3-btn-group-item:active:not(:disabled) {
+    --_m3-expand: 6px;
+    border-radius: var(--md-sys-shape-corner-medium, 12px);
+    transform: scaleY(0.97);
+  }
+
+  .m3-btn-group-item:has(+ .m3-btn-group-item:active:not(:disabled)),
+  .m3-btn-group-item:active:not(:disabled) + .m3-btn-group-item {
+    --_m3-expand: -3px;
+  }
+
+  .m3-btn-group-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background-color: color-mix(in oklab, currentColor 14%, transparent);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .m3-btn-group-check {
+    display: inline-flex;
+    animation: m3CheckPop var(--md-sys-motion-spring-expressive-fast-spatial-duration, 350ms)
+      var(--md-sys-motion-spring-expressive-fast-spatial-curve, cubic-bezier(0.42, 1.67, 0.21, 0.9))
+      both;
+  }
+
+  @keyframes m3CheckPop {
+    from {
+      opacity: 0;
+      transform: scale(0.45);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .card-tonal,
+    .m3-btn-group-item {
+      border: 1px solid ButtonText;
+    }
+
+    .m3-btn-group-item[aria-pressed='true'],
+    .m3-btn-group-item[aria-selected='true'] {
+      border: 2px solid Highlight;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn-m3,
+    .card-interactive,
+    .card-tonal,
+    .m3-btn-group-item {
+      transition-duration: var(--md-sys-motion-duration-short3);
+      transition-timing-function: linear;
+    }
+
+    .btn-m3:active:not(:disabled) {
+      border-radius: var(--md-comp-button-shape-pill, 24px);
+      transform: none;
+    }
+
+    .card-interactive:hover,
+    .card-interactive:active,
+    .card-tonal:hover,
+    .card-tonal:active {
+      transform: none;
+    }
+
+    .m3-btn-group-item {
+      --_m3-expand: 0px !important;
+      transition: background-color 150ms linear, color 150ms linear;
+      transform: none !important;
+    }
+
+    .m3-btn-group-check {
+      animation: none;
+    }
+  }
+
+  /* Non-blocking micro-entrance (visible at rest; opts in to motion cleanly) */
+  @keyframes zenHeroEnter {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-enter {
+      animation: zenHeroEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .hero-enter-delay {
+      animation: zenHeroEnter 420ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
+    }
+  }
+}
+
+/* ==========================================================================
+   VIEW TRANSITIONS — THEME CIRCLE REVEAL (Scoped to html.theme-vt)
+   ========================================================================== */
+html.theme-vt::view-transition-old(root),
+html.theme-vt::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-vt::view-transition-old(root) {
+  z-index: 1;
+}
+
+html.theme-vt::view-transition-new(root) {
+  z-index: 9999;
+  animation: m3CircleReveal var(--md-sys-motion-duration-long2, 500ms)
+    var(--md-sys-motion-easing-emphasized-decelerate, cubic-bezier(0.05, 0.7, 0.1, 1)) both;
+}
+
+@keyframes m3CircleReveal {
+  from {
+    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+}
+
+/* ==========================================================================
+   VIEW TRANSITIONS — PROJECTS GRID & 500ms CONTAINER TRANSFORM
+   ========================================================================== */
+html.project-grid-vt {
+  view-transition-name: none;
+}
+
+html.project-grid-vt::view-transition,
+html.project-morph-vt::view-transition {
+  pointer-events: none;
+}
+
+/* Soft 500ms backdrop + blur dissolve behind the expanding container */
+html.project-morph-vt::view-transition-old(root),
+html.project-morph-vt::view-transition-new(root) {
+  animation-duration: var(--md-sys-motion-duration-long2, 500ms);
+  animation-timing-function: var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.project-card-vt {
+  view-transition-class: project-grid-card;
+}
+
+::view-transition-group(.project-grid-card) {
+  animation-duration: var(--md-sys-motion-duration-medium4, 400ms);
+  animation-timing-function: var(--md-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1));
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-extra-large, 28px);
+}
+
+::view-transition-new(.project-grid-card):only-child {
+  animation: m3ProjectCardIn var(--md-sys-motion-duration-medium3, 350ms)
+    var(--md-sys-motion-easing-emphasized-decelerate, cubic-bezier(0.05, 0.7, 0.1, 1)) both;
+}
+
+::view-transition-old(.project-grid-card):only-child {
+  animation: m3ProjectCardOut var(--md-sys-motion-duration-short4, 200ms)
+    var(--md-sys-motion-easing-emphasized-accelerate, cubic-bezier(0.3, 0, 0.8, 0.15)) both;
+}
+
+/* M3 500ms Container Transform with directional elevation & sequential content crossfade */
+::view-transition-group(project-morph) {
+  z-index: 20;
+  animation-duration: var(--md-sys-motion-duration-long2, 500ms);
+  animation-timing-function: var(--md-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1));
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-extra-large, 28px);
+}
+
+html.project-morph-open::view-transition-group(project-morph) {
+  background-color: var(--md-sys-color-surface);
+  box-shadow: var(--md-sys-elevation-level3);
+}
+
+html.project-morph-close::view-transition-group(project-morph) {
+  background-color: var(--md-sys-color-surface-container-low);
+  box-shadow: none;
+}
+
+::view-transition-old(project-morph) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  animation: m3MorphFadeOut 150ms linear both;
+}
+
+::view-transition-new(project-morph) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  animation: m3MorphFadeIn 340ms var(--md-sys-motion-easing-emphasized-decelerate, cubic-bezier(0.05, 0.7, 0.1, 1)) 100ms both;
+}
+
+@keyframes m3MorphFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes m3MorphFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes m3ProjectCardIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes m3ProjectCardOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  html.theme-vt::view-transition-new(root) {
+    animation: m3ReducedFadeIn 150ms linear both;
+    clip-path: none;
+  }
+
+  html.project-grid-vt::view-transition-group(*),
+  html.project-grid-vt::view-transition-old(*),
+  html.project-grid-vt::view-transition-new(*),
+  html.project-morph-vt::view-transition-group(*),
+  html.project-morph-vt::view-transition-old(*),
+  html.project-morph-vt::view-transition-new(*) {
+    animation: none !important;
   }
 }

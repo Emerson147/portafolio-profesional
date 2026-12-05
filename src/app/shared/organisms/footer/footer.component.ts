@@ -1,63 +1,71 @@
-import { Component, inject, AfterViewInit, OnDestroy, PLATFORM_ID } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { ICONS } from '../../../core/data/icons.data';
+import { Component, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { TranslateService } from '../../../core/services/translate.service';
+import { IconComponent } from '../../atoms/icon/icon.component';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, IconComponent],
   template: `
     <footer
       id="site-footer"
-      class="bg-transparent pb-12 pt-24 px-6 relative overflow-hidden transition-colors duration-500"
+      class="bg-surface border-t border-outline-sub/60 py-14 px-6 relative"
     >
-      <div class="max-w-5xl mx-auto relative z-10">
-        <!-- Headline -->
-        <div class="text-center mb-24 footer-reveal">
-          <h2 class="text-3xl md:text-5xl font-bold mb-4 tracking-tighter text-stone-900 dark:text-stone-50">
-            {{ i18n.t().footer.headline1 }}<br />
-            <span class="text-emerald-600 dark:text-emerald-500">{{ i18n.t().footer.headline2 }}</span>
-          </h2>
-          <p class="text-stone-500 text-sm md:text-base max-w-xl mx-auto leading-relaxed font-light">
-            {{ i18n.t().footer.subtitle }}
-          </p>
+      <div class="max-w-6xl mx-auto flex flex-col gap-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div class="max-w-lg">
+            <h2 class="text-headline-md-emphasized text-main tracking-tight">
+              {{ i18n.t().footer.headline }}
+            </h2>
+            <p class="text-body-md text-muted mt-2 leading-relaxed">
+              {{ i18n.t().footer.subtitle }}
+            </p>
+          </div>
+
+          <ul
+            class="flex items-center gap-2 list-none m-0 p-0"
+            [attr.aria-label]="i18n.t().footer.social_aria"
+          >
+            <li>
+              <a
+                href="https://www.linkedin.com/in/migattedev"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                class="state-layer focus-ring-m3 w-11 h-11 rounded-m3-full bg-surface-low hover:bg-surface-box flex items-center justify-center text-muted hover:text-primary transition-colors duration-200"
+              >
+                <app-icon name="linkedin" [size]="18" />
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://github.com/Emerson147"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                class="state-layer focus-ring-m3 w-11 h-11 rounded-m3-full bg-surface-low hover:bg-surface-box flex items-center justify-center text-muted hover:text-primary transition-colors duration-200"
+              >
+                <app-icon name="github" [size]="18" />
+              </a>
+            </li>
+            <li>
+              <a
+                href="mailto:emersontec147@gmail.com"
+                aria-label="Email"
+                class="state-layer focus-ring-m3 w-11 h-11 rounded-m3-full bg-surface-low hover:bg-surface-box flex items-center justify-center text-muted hover:text-primary transition-colors duration-200"
+              >
+                <app-icon name="mail" [size]="19" />
+              </a>
+            </li>
+          </ul>
         </div>
 
-        <!-- Bottom bar -->
         <div
-          class="pt-8 border-t border-stone-200 dark:border-stone-800/50 flex flex-col md:flex-row justify-between items-center text-[10px] font-mono tracking-widest text-stone-400 dark:text-stone-500 uppercase gap-6 footer-reveal"
+          class="pt-6 border-t border-outline-sub/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 font-mono text-label-sm text-muted"
         >
-          <div class="flex flex-col md:flex-row gap-2 items-center text-center md:text-left">
-            <p>
-              <span class="text-emerald-600 dark:text-emerald-500">©</span> 2026 MigatteDev
-              <span class="hidden md:inline mx-2 opacity-30">•</span>
-            </p>
-            <p>
-              Built with Angular 21 <span class="mx-2 opacity-30">•</span> Deployed on Vercel
-            </p>
-          </div>
-
-          <!-- Social links -->
-          <div class="flex gap-4" role="list" aria-label="Redes sociales">
-            <a
-              href="https://www.linkedin.com/in/migattedev"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-              class="w-8 h-8 rounded-full flex items-center justify-center text-stone-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors duration-300"
-              [innerHTML]="getIcon('linkedin')"
-            ></a>
-            <a
-              href="https://github.com/Emerson147"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub"
-              class="w-8 h-8 rounded-full flex items-center justify-center text-stone-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors duration-300"
-              [innerHTML]="getIcon('github')"
-            ></a>
-          </div>
+          <p>© 2026 MigatteDev · {{ i18n.t().footer.rights }}</p>
+          <p>{{ i18n.t().footer.built_with }}</p>
         </div>
       </div>
     </footer>
@@ -67,58 +75,9 @@ import { TranslateService } from '../../../core/services/translate.service';
       :host {
         display: block;
       }
-
-      .footer-reveal {
-        opacity: 0;
-        transform: translateY(16px);
-        transition:
-          opacity 0.6s ease,
-          transform 0.6s ease;
-      }
-      .footer-reveal.visible {
-        opacity: 1;
-        transform: translateY(0);
-      }
     `,
   ],
 })
-export class FooterComponent implements AfterViewInit, OnDestroy {
-  private sanitizer = inject(DomSanitizer);
-  private platformId = inject(PLATFORM_ID);
+export class FooterComponent {
   i18n = inject(TranslateService);
-
-  private observer: IntersectionObserver | null = null;
-
-  ngAfterViewInit() {
-    if (!isPlatformBrowser(this.platformId)) return;
-    this.setupObserver();
-  }
-
-  ngOnDestroy() {
-    this.observer?.disconnect();
-  }
-
-  private setupObserver() {
-    this.observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add('visible');
-          this.observer?.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' },
-    );
-
-    requestAnimationFrame(() => {
-      document.querySelectorAll('#site-footer .footer-reveal').forEach((el, i) => {
-        (el as HTMLElement).style.transitionDelay = `${i * 130}ms`;
-        this.observer?.observe(el);
-      });
-    });
-  }
-
-  getIcon(name: keyof typeof ICONS): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(ICONS[name] ?? '');
-  }
 }

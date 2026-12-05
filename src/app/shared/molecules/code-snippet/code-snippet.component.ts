@@ -1,8 +1,16 @@
-import { Component, signal, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import gsap from 'gsap';
+import {
+  Component,
+  signal,
+  inject,
+  PLATFORM_ID,
+  OnInit,
+  OnDestroy,
+  ViewChild,
+  ElementRef,
+} from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { prefersReducedMotion } from '../../../core/utils/dom.util';
 
-// ── Token types & colors (VS Code Dark+ palette) ─────────────────────────────
 type TType =
   | 'annotation'
   | 'keyword'
@@ -23,7 +31,7 @@ interface Token {
 interface CodeLine {
   tokens: Token[];
   indent: number;
-  speed?: number; // ms to wait before revealing (default 300ms)
+  speed?: number;
 }
 
 interface Tab {
@@ -32,7 +40,6 @@ interface Tab {
   lines: CodeLine[];
 }
 
-// ── Helper ────────────────────────────────────────────────────────────────────
 const k = (text: string): Token => ({ text, t: 'keyword' });
 const a = (text: string): Token => ({ text, t: 'annotation' });
 const ty = (text: string): Token => ({ text, t: 'type' });
@@ -41,179 +48,140 @@ const s = (text: string): Token => ({ text, t: 'string' });
 const c = (text: string): Token => ({ text, t: 'comment' });
 const br = (text: string): Token => ({ text, t: 'bracket' });
 const v = (text: string): Token => ({ text, t: 'variable' });
-const pl = (text: string): Token => ({ text, t: 'plain' });
 const op = (text: string): Token => ({ text, t: 'operator' });
 
-// ── Java Spring Boot tab ──────────────────────────────────────────────────────
 const JAVA_LINES: CodeLine[] = [
-  { indent: 0, speed: 120, tokens: [a('@RestController')] },
+  { indent: 0, speed: 90, tokens: [a('@RestController')] },
   {
     indent: 0,
-    speed: 120,
-    tokens: [a('@RequestMapping'), br('('), s('"/api/v1/portfolio"'), br(')')],
+    speed: 90,
+    tokens: [a('@RequestMapping'), br('('), s('"/api/v1/inventory"'), br(')')],
   },
-  { indent: 0, speed: 160, tokens: [k('public class '), ty('PortfolioController '), br('{')] },
-  { indent: 0, speed: 60, tokens: [] }, // blank
-  { indent: 1, speed: 140, tokens: [a('@Autowired')] },
+  { indent: 0, speed: 90, tokens: [k('public class '), ty('AbcRotationController '), br('{')] },
   {
     indent: 1,
-    speed: 140,
-    tokens: [k('private '), ty('PortfolioService '), v('service'), op(';')],
+    speed: 80,
+    tokens: [k('private final '), ty('EvaluateRotationUseCase '), v('useCase'), op(';')],
   },
-  { indent: 0, speed: 60, tokens: [] },
-  { indent: 1, speed: 120, tokens: [a('@GetMapping'), br('('), s('"/projects"'), br(')')] },
+  { indent: 0, speed: 30, tokens: [] },
+  { indent: 1, speed: 70, tokens: [a('@GetMapping'), br('('), s('"/abc"'), br(')')] },
   {
     indent: 1,
-    speed: 200,
+    speed: 100,
     tokens: [
       k('public '),
-      ty('ResponseEntity'),
-      br('<'),
       ty('List'),
       br('<'),
-      ty('Project'),
-      br('>> '),
-      m('getAll'),
+      ty('RotationReport'),
+      br('> '),
+      m('analyze'),
       br('() {'),
     ],
   },
   {
     indent: 2,
-    speed: 240,
-    tokens: [
-      k('return '),
-      ty('ResponseEntity'),
-      op('.'),
-      m('ok'),
-      br('('),
-      v('service'),
-      op('.'),
-      m('findAll'),
-      br('());'),
-    ],
+    speed: 100,
+    tokens: [k('return '), v('useCase'), op('.'), m('execute'), br('();')],
   },
-  { indent: 1, speed: 80, tokens: [br('}')] },
-  { indent: 0, speed: 60, tokens: [] },
-  { indent: 1, speed: 100, tokens: [c('// POST /contact — envía mensaje')] },
-  { indent: 1, speed: 120, tokens: [a('@PostMapping'), br('('), s('"/contact"'), br(')')] },
+  { indent: 1, speed: 40, tokens: [br('}')] },
+  { indent: 0, speed: 30, tokens: [] },
+  { indent: 1, speed: 60, tokens: [c('// Hexagonal port · @Transactional')] },
+  { indent: 1, speed: 70, tokens: [a('@PostMapping'), br('('), s('"/settle"'), br(')')] },
   {
     indent: 1,
-    speed: 200,
+    speed: 100,
     tokens: [
-      k('public '),
-      ty('ResponseEntity'),
-      br('<'),
-      k('void'),
-      br('> '),
-      m('contact'),
+      k('public void '),
+      m('settleFair'),
       br('('),
       a('@RequestBody '),
-      ty('ContactDto '),
-      v('dto'),
+      ty('SettleCmd '),
+      v('cmd'),
       br(') {'),
     ],
   },
   {
     indent: 2,
-    speed: 220,
-    tokens: [v('service'), op('.'), m('sendMessage'), br('('), v('dto'), br(');')],
+    speed: 100,
+    tokens: [v('useCase'), op('.'), m('settle'), br('('), v('cmd'), br(');')],
   },
-  {
-    indent: 2,
-    speed: 220,
-    tokens: [
-      k('return '),
-      ty('ResponseEntity'),
-      op('.'),
-      m('accepted'),
-      br('().'),
-      m('build'),
-      br('();'),
-    ],
-  },
-  { indent: 1, speed: 80, tokens: [br('}')] },
-  { indent: 0, speed: 80, tokens: [br('}')] },
+  { indent: 1, speed: 40, tokens: [br('}')] },
+  { indent: 0, speed: 40, tokens: [br('}')] },
 ];
 
-// ── Angular TypeScript tab ────────────────────────────────────────────────────
 const TS_LINES: CodeLine[] = [
-  { indent: 0, speed: 120, tokens: [a('@Component'), br('({')] },
-  { indent: 1, speed: 160, tokens: [v('selector'), op(': '), s("'app-portfolio'"), op(',')] },
-  { indent: 1, speed: 140, tokens: [v('standalone'), op(': '), k('true'), op(',')] },
-  { indent: 0, speed: 80, tokens: [br('})')] },
-  { indent: 0, speed: 60, tokens: [] },
-  {
-    indent: 0,
-    speed: 160,
-    tokens: [
-      k('export class '),
-      ty('PortfolioComponent '),
-      k('implements '),
-      ty('OnInit '),
-      br('{'),
-    ],
-  },
-  { indent: 0, speed: 60, tokens: [] },
+  { indent: 0, speed: 90, tokens: [a('@Component'), br('({')] },
+  { indent: 1, speed: 120, tokens: [v('selector'), op(': '), s("'app-stock-alerts'"), op(',')] },
+  { indent: 1, speed: 100, tokens: [v('standalone'), op(': '), k('true'), op(',')] },
+  { indent: 0, speed: 60, tokens: [br('})')] },
+  { indent: 0, speed: 40, tokens: [] },
+  { indent: 0, speed: 120, tokens: [k('export class '), ty('StockAlertStore '), br('{')] },
   {
     indent: 1,
-    speed: 200,
-    tokens: [v('projects '), op('= '), m('signal'), br('<'), ty('Project'), br('[]>('), br('[])')],
+    speed: 140,
+    tokens: [v('items '), op('= '), m('signal'), br('<'), ty('StockItem'), br('[]>('), br('[]);')],
   },
-  { indent: 0, speed: 60, tokens: [] },
+  { indent: 0, speed: 40, tokens: [] },
   {
     indent: 1,
-    speed: 120,
+    speed: 140,
     tokens: [
-      k('constructor'),
+      v('critical '),
+      op('= '),
+      m('computed'),
+      br('(() => '),
+      k('this'),
+      op('.'),
+      v('items'),
+      br('().'),
+      m('filter'),
       br('('),
-      k('private '),
-      v('api'),
-      op(': '),
-      ty('PortfolioService'),
-      br(') {}'),
+      v('i'),
+      op(' => '),
+      v('i'),
+      op('.'),
+      v('qty'),
+      op(' <= '),
+      v('i'),
+      op('.'),
+      v('min'),
+      br('));'),
     ],
   },
-  { indent: 0, speed: 60, tokens: [] },
-  { indent: 1, speed: 140, tokens: [m('ngOnInit'), br('(): '), k('void '), br('{')] },
+  { indent: 0, speed: 40, tokens: [] },
+  { indent: 1, speed: 100, tokens: [c('// M3 Expressive state sync')] },
+  { indent: 1, speed: 120, tokens: [m('refresh'), br('(): '), k('void '), br('{')] },
   {
     indent: 2,
-    speed: 200,
+    speed: 140,
     tokens: [
       k('this'),
       op('.'),
       v('api'),
       op('.'),
-      m('getProjects'),
-      br('()'),
-      op('.'),
+      m('fetchInventory'),
+      br('().'),
       m('subscribe'),
       br('('),
-    ],
-  },
-  {
-    indent: 3,
-    speed: 220,
-    tokens: [
       v('data'),
       op(' => '),
       k('this'),
       op('.'),
-      v('projects'),
+      v('items'),
       op('.'),
       m('set'),
       br('('),
       v('data'),
-      br(')'),
+      br('));'),
     ],
   },
-  { indent: 2, speed: 140, tokens: [br(');')] },
-  { indent: 1, speed: 80, tokens: [br('}')] },
-  { indent: 0, speed: 80, tokens: [br('}')] },
+  { indent: 1, speed: 60, tokens: [br('}')] },
+  { indent: 0, speed: 60, tokens: [br('}')] },
 ];
 
 const TABS: Tab[] = [
-  { filename: 'PortfolioController.java', lang: 'Java', lines: JAVA_LINES },
-  { filename: 'portfolio.component.ts', lang: 'TypeScript', lines: TS_LINES },
+  { filename: 'AbcRotationController.java', lang: 'Java 21', lines: JAVA_LINES },
+  { filename: 'stock-alert.store.ts', lang: 'Angular 21', lines: TS_LINES },
 ];
 
 @Component({
@@ -222,114 +190,88 @@ const TABS: Tab[] = [
   imports: [CommonModule],
   template: `
     <div
-      #card
-      class="relative z-10 rounded-2xl border shadow-2xl overflow-hidden"
-      style="background:#0d1117; border-color:rgba(255,255,255,0.07); box-shadow: 0 25px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(16,185,129,0.06);"
+      data-theme="dark"
+      class="code-editor relative shadow-m3-level2 overflow-hidden flex flex-col"
     >
-      <!-- ① Window chrome -->
-      <div
-        class="flex items-center gap-2 px-4 py-2.5 border-b"
-        style="background:#161b22; border-color:rgba(255,255,255,0.06);"
-      >
-        <span class="w-3 h-3 rounded-full" style="background:#ff5f57;"></span>
-        <span class="w-3 h-3 rounded-full" style="background:#febc2e;"></span>
-        <span class="w-3 h-3 rounded-full" style="background:#28c840;"></span>
-
-        <!-- ② Tab bar -->
-        <div class="flex ml-3 gap-1">
+      <!-- Single-row M3 Expressive Connected Tab Header -->
+      <div class="code-editor-bar flex items-center justify-between gap-3 px-4 py-3">
+        <div
+          class="code-editor-track flex flex-wrap items-center gap-1 p-1 rounded-m3-full"
+          role="tablist"
+          aria-label="Code samples"
+        >
           @for (tab of TABS; track tab.filename; let i = $index) {
             <button
-              class="px-3 py-1 rounded-t text-xs font-mono transition-all duration-200"
-              [style.background]="activeTab() === i ? '#0d1117' : 'transparent'"
-              [style.color]="activeTab() === i ? '#fafafa' : 'rgba(107,114,128,0.6)'"
-              [style.border]="
-                activeTab() === i ? '1px solid rgba(255,255,255,0.07)' : '1px solid transparent'
-              "
-              [style.border-bottom]="
-                activeTab() === i ? '1px solid #0d1117' : '1px solid transparent'
-              "
+              type="button"
+              role="tab"
+              [attr.aria-selected]="activeTab() === i"
+              (click)="selectTab(i)"
+              class="code-editor-tab focus-ring-m3 px-3 py-1.5 text-[12.5px] font-mono whitespace-nowrap cursor-pointer"
+              [class.code-editor-tab--active]="activeTab() === i"
             >
-              <span [style.color]="activeTab() === i ? tabColor(tab.lang) : 'inherit'">●</span>
-              &nbsp;{{ tab.filename }}
+              <span
+                class="inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle"
+                [style.background]="tabColor(tab.lang)"
+                aria-hidden="true"
+              ></span>
+              {{ tab.filename }}
             </button>
           }
         </div>
+
+        <span class="hidden sm:inline font-mono text-[12.5px] code-editor-status shrink-0 pr-1">
+          {{ activeLang() }}
+        </span>
       </div>
 
-      <!-- ③ Editor body + Minimap -->
-      <div class="flex" style="min-height: 240px;">
-        <!-- Code area -->
-        <div #codeArea class="flex-1 p-5 font-mono text-xs leading-6 overflow-hidden">
+      <!-- Editor body -->
+      <div class="flex-1 flex" [style.min-height]="editorMinHeight">
+        <div
+          #codeArea
+          aria-live="off"
+          class="flex-1 px-4 py-4 sm:px-5 sm:py-5 font-mono text-[13px] leading-6 overflow-x-auto"
+        >
           @for (line of visibleLines(); track $index; let i = $index) {
             <div
-              class="code-line flex items-start gap-3 rounded px-1 transition-colors duration-150"
-              [style.background]="
-                i === visibleLines().length - 1 && isTyping()
-                  ? 'rgba(16,185,129,0.04)'
-                  : 'transparent'
-              "
+              class="code-line flex items-start gap-3 rounded-m3-xs px-1 transition-colors duration-150"
+              [class.code-line--active]="i === visibleLines().length - 1 && isTyping()"
             >
-              <!-- Line number -->
               <span
-                class="select-none text-right shrink-0 w-5 tabular-nums"
-                style="color: rgba(48,54,61,0.9); font-size:0.65rem; padding-top:1px;"
-                >{{ i + 1 }}</span
+                class="code-editor-ln select-none text-right shrink-0 w-5 tabular-nums text-[12.5px] pt-px"
+                aria-hidden="true"
               >
+                {{ i + 1 }}
+              </span>
 
-              <!-- Indentation + tokens -->
               <span
-                class="flex-1 flex flex-wrap items-center min-h-[1.5rem]"
+                class="flex-1 block min-h-[1.5rem] whitespace-pre"
                 [style.padding-left.ch]="line.indent * 2"
               >
                 @for (tok of line.tokens; track $index) {
                   <span [class]="tokenClass(tok.t)">{{ tok.text }}</span>
                 }
-                <!-- Cursor on last line -->
                 @if (i === visibleLines().length - 1 && isTyping()) {
-                  <span class="cursor-ibeam ml-0.5">▌</span>
+                  <span class="cursor-ibeam code-editor-cursor ml-0.5" aria-hidden="true">▌</span>
                 }
               </span>
             </div>
           }
         </div>
-
-        <!-- ④ Minimap -->
-        <div class="w-14 py-5 pr-2 opacity-20 shrink-0 overflow-hidden">
-          @for (line of visibleLines(); track $index) {
-            <div class="flex gap-0.5 mb-px items-center" [style.padding-left.px]="line.indent * 3">
-              @for (tok of minimapTokens(line); track $index) {
-                <div
-                  class="h-1.5 rounded-sm"
-                  [style.width.px]="tok.w"
-                  [style.background]="tok.color"
-                ></div>
-              }
-            </div>
-          }
-        </div>
       </div>
 
-      <!-- ⑤ Status bar -->
+      <!-- Minimal status bar -->
       <div
-        class="flex items-center justify-between px-4 py-1.5 border-t"
-        style="background:#161b22; border-color:rgba(255,255,255,0.05);"
+        class="code-editor-bar code-editor-status flex items-center justify-between px-5 py-2.5 font-mono text-[12.5px]"
       >
-        <div class="flex items-center gap-3 text-xs font-mono" style="color:rgba(107,114,128,0.7);">
-          <span class="relative flex h-1.5 w-1.5">
-            <span
-              class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-60"
-              style="background:#10b981;"
-            ></span>
-            <span
-              class="relative inline-flex rounded-full h-1.5 w-1.5"
-              style="background:#10b981;"
-            ></span>
-          </span>
+        <div class="flex items-center gap-2">
+          <span
+            class="inline-block w-2 h-2 rounded-full code-dot-ok"
+            aria-hidden="true"
+          ></span>
           <span [style.color]="statusColor()">{{ statusText() }}</span>
         </div>
-        <div class="flex items-center gap-3 text-xs font-mono" style="color:rgba(107,114,128,0.5);">
-          <span>{{ activeLang() }}</span>
-          <span>UTF-8</span>
+        <div class="flex items-center gap-3 tabular-nums">
+          <span class="sm:hidden">{{ activeLang() }}</span>
           <span>Ln {{ visibleLines().length }}</span>
         </div>
       </div>
@@ -341,8 +283,61 @@ const TABS: Tab[] = [
         display: block;
       }
 
+      /* Calm slate charcoal tonal surface with M3 Expressive 28px corner scale */
+      .code-editor {
+        border-radius: var(--md-sys-shape-corner-extra-large);
+        background-color: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+        border: 1px solid color-mix(in oklab, var(--md-sys-color-outline-variant) 40%, transparent);
+      }
+
+      .code-editor-bar {
+        background-color: var(--md-sys-color-surface-container);
+      }
+
+      .code-editor-track {
+        background-color: var(--md-sys-color-surface-container-highest);
+      }
+
+      .code-editor-tab {
+        border-radius: var(--md-sys-shape-corner-small);
+        color: var(--md-sys-color-on-surface-variant);
+        transition-property: border-radius, background-color, color;
+        transition-duration: var(--md-sys-motion-spring-expressive-fast-spatial-duration);
+        transition-timing-function: var(--md-sys-motion-spring-expressive-fast-spatial);
+      }
+
+      .code-editor-tab:hover {
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .code-editor-tab--active {
+        border-radius: var(--md-sys-shape-corner-full);
+        background-color: var(--md-sys-color-primary-container);
+        color: var(--md-sys-color-on-primary-container);
+      }
+
+      .code-line--active {
+        background-color: color-mix(in oklab, var(--md-sys-color-primary) 12%, transparent);
+      }
+
+      .code-editor-ln {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .code-editor-cursor {
+        color: var(--md-sys-color-primary);
+      }
+
+      .code-editor-status {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .code-dot-ok {
+        background-color: var(--md-sys-color-primary);
+      }
+
       .cursor-ibeam {
-        color: #10b981;
         animation: blink 0.85s step-end infinite;
       }
       @keyframes blink {
@@ -355,172 +350,142 @@ const TABS: Tab[] = [
         }
       }
 
-      /* Token colors — VS Code Dark+ */
+      @media (prefers-reduced-motion: reduce) {
+        .cursor-ibeam {
+          animation: none;
+        }
+      }
+
       .t-annotation {
-        color: #ffa657;
+        color: #f4b77f;
       }
       .t-keyword {
-        color: #ff7b72;
+        color: #f38b82;
       }
       .t-type {
-        color: #79c0ff;
+        color: #8cc8ff;
       }
       .t-method {
-        color: #d2a8ff;
+        color: #cfaeff;
       }
       .t-string {
-        color: #a5d6ff;
+        color: #9ed2b7;
       }
       .t-comment {
-        color: #6e7681;
+        color: #9aa69f;
         font-style: italic;
       }
       .t-bracket {
-        color: #8b949e;
+        color: #aeb8b2;
       }
       .t-variable {
-        color: #ffa657;
+        color: #f4b77f;
       }
       .t-number {
-        color: #79c0ff;
+        color: #8cc8ff;
       }
       .t-operator {
-        color: #ff7b72;
+        color: #f38b82;
       }
       .t-plain {
-        color: #e6edf3;
+        color: #e4eae6;
       }
     `,
   ],
 })
 export class CodeSnippetComponent implements OnInit, OnDestroy {
-  @ViewChild('card') cardRef!: ElementRef<HTMLDivElement>;
   @ViewChild('codeArea') codeAreaRef!: ElementRef<HTMLDivElement>;
 
   TABS = TABS;
+  readonly editorMinHeight = `calc(${Math.max(...TABS.map((t) => t.lines.length))} * 1.5rem + 2.5rem)`;
 
   visibleLines = signal<CodeLine[]>([]);
   isTyping = signal(true);
   activeTab = signal(0);
   statusText = signal('Initializing...');
-  statusColor = signal('#6b7280');
+  statusColor = signal('var(--md-sys-color-on-surface-variant)');
   activeLang = signal(TABS[0].lang);
 
+  private platformId = inject(PLATFORM_ID);
   private timeouts: ReturnType<typeof setTimeout>[] = [];
-  private currentTabIdx = 0;
 
   ngOnInit() {
+    if (isPlatformBrowser(this.platformId) && prefersReducedMotion()) {
+      this.showStaticTab(0);
+      return;
+    }
     this.startTab(0);
   }
 
   ngOnDestroy() {
-    this.timeouts.forEach((t) => clearTimeout(t));
+    this.clearTimers();
   }
 
-  // ─── Token class helper ─────────────────────────────────────────────────────
+  selectTab(tabIdx: number) {
+    this.clearTimers();
+    if (isPlatformBrowser(this.platformId) && prefersReducedMotion()) {
+      this.showStaticTab(tabIdx);
+      return;
+    }
+    this.startTab(tabIdx);
+  }
+
   tokenClass(t: TType): string {
     return `t-${t}`;
   }
 
   tabColor(lang: string): string {
-    return lang === 'Java' ? '#f97316' : '#3b82f6';
+    return lang.startsWith('Java') ? '#f4b77f' : '#8cc8ff';
   }
 
-  // ─── Minimap tokens ─────────────────────────────────────────────────────────
-  minimapTokens(line: CodeLine): { w: number; color: string }[] {
-    const colorMap: Record<TType, string> = {
-      annotation: '#ffa657',
-      keyword: '#ff7b72',
-      type: '#79c0ff',
-      method: '#d2a8ff',
-      string: '#a5d6ff',
-      comment: '#6e7681',
-      bracket: '#4b5563',
-      variable: '#ffa657',
-      number: '#79c0ff',
-      operator: '#ff7b72',
-      plain: '#e6edf3',
-    };
-    return line.tokens.map((tok) => ({
-      w: Math.max(4, Math.min(tok.text.length * 1.4, 18)),
-      color: colorMap[tok.t],
-    }));
+  private clearTimers() {
+    this.timeouts.forEach((t) => clearTimeout(t));
+    this.timeouts = [];
   }
 
-  // ─── Tab lifecycle ───────────────────────────────────────────────────────────
+  private showStaticTab(tabIdx: number) {
+    this.activeTab.set(tabIdx);
+    this.activeLang.set(TABS[tabIdx].lang);
+    this.visibleLines.set(TABS[tabIdx].lines);
+    this.isTyping.set(false);
+    this.statusText.set(tabIdx === 0 ? 'Build successful ✓' : 'Signals active ✓');
+    this.statusColor.set('var(--md-sys-color-primary)');
+  }
+
   private startTab(tabIdx: number) {
-    this.currentTabIdx = tabIdx;
     this.activeTab.set(tabIdx);
     this.activeLang.set(TABS[tabIdx].lang);
     this.visibleLines.set([]);
     this.isTyping.set(true);
     this.statusText.set('Parsing...');
-    this.statusColor.set('rgba(107,114,128,0.7)');
+    this.statusColor.set('var(--md-sys-color-on-surface-variant)');
 
     const lines = TABS[tabIdx].lines;
-    let cumulativeDelay = 350;
+    let cumulativeDelay = 80;
 
     lines.forEach((line, i) => {
       const delay = cumulativeDelay;
       const t = setTimeout(() => {
         this.visibleLines.update((curr) => [...curr, line]);
-
-        // Status updates
         const pct = Math.round(((i + 1) / lines.length) * 100);
-        if (pct === 30) {
+        if (pct >= 30 && pct < 60) {
           this.statusText.set('Compiling...');
-          this.statusColor.set('#f97316');
-        }
-        if (pct === 60) {
-          this.statusText.set('Building...');
-          this.statusColor.set('#38bdf8');
-        }
-        if (pct === 90) {
-          this.statusText.set('Linking...');
-          this.statusColor.set('#a78bfa');
+          this.statusColor.set('#f4b77f');
+        } else if (pct >= 60 && pct < 90) {
+          this.statusText.set('Wiring ports...');
+          this.statusColor.set('#8cc8ff');
         }
       }, delay);
       this.timeouts.push(t);
 
-      cumulativeDelay += line.speed ?? 300;
+      cumulativeDelay += Math.round((line.speed ?? 120) * 0.6);
     });
 
-    // Done
-    const doneDelay = cumulativeDelay + 100;
     const td = setTimeout(() => {
       this.isTyping.set(false);
-      this.statusText.set(tabIdx === 0 ? 'Build successful ✓' : 'Ready ✓');
-      this.statusColor.set('#10b981');
-
-      // Switch to next tab after pause, with fade
-      const tn = setTimeout(() => this.fadeToNextTab(), 3500);
-      this.timeouts.push(tn);
-    }, doneDelay);
+      this.statusText.set(tabIdx === 0 ? 'Build successful ✓' : 'Signals active ✓');
+      this.statusColor.set('var(--md-sys-color-primary)');
+    }, cumulativeDelay + 60);
     this.timeouts.push(td);
-  }
-
-  private fadeToNextTab() {
-    const nextIdx = (this.currentTabIdx + 1) % TABS.length;
-
-    // GSAP fade out code area
-    if (this.codeAreaRef) {
-      gsap.to(this.codeAreaRef.nativeElement, {
-        opacity: 0,
-        y: -8,
-        duration: 0.4,
-        ease: 'power2.in',
-        onComplete: () => {
-          gsap.to(this.codeAreaRef.nativeElement, {
-            opacity: 1,
-            y: 0,
-            duration: 0.4,
-            ease: 'power2.out',
-          });
-          this.startTab(nextIdx);
-        },
-      });
-    } else {
-      this.startTab(nextIdx);
-    }
   }
 }

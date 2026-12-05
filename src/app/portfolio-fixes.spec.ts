@@ -1,0 +1,242 @@
+import { TestBed } from '@angular/core/testing';
+import {
+  BrowserDynamicTestingModule,
+  platformBrowserDynamicTesting,
+} from '@angular/platform-browser-dynamic/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { BehaviorSubject, of } from 'rxjs';
+import { describe, beforeEach, afterEach, it, expect, vi } from 'vitest';
+
+import { BLOG_POSTS } from './core/data/blog.data';
+import { PROJECTS } from './core/data/projects.data';
+import { BlogService } from './core/services/blog.service';
+import { ContactService } from './core/services/contact.service';
+import { TranslateService } from './core/services/translate.service';
+import { BlogDetailPageComponent } from './pages/blog/blog-detail-page.component';
+import { HomePageComponent } from './pages/home/home-page.component';
+import { ContactSectionComponent } from './shared/organisms/contact-section/contact-section.component';
+import { ProjectsSectionComponent } from './shared/organisms/projects-section/projects-section.component';
+import { TopbarComponent } from './shared/organisms/topbar/topbar.component';
+
+try {
+  TestBed.initTestEnvironment(
+    BrowserDynamicTestingModule,
+    platformBrowserDynamicTesting(),
+  );
+} catch {
+  // Already initialized
+}
+
+function ensureDomStubs() {
+  const store = new Map<string, string>();
+  const storageStub: Storage = {
+    get length() {
+      return store.size;
+    },
+    clear: () => store.clear(),
+    getItem: (key: string) => store.get(key) ?? null,
+    key: (index: number) => Array.from(store.keys())[index] ?? null,
+    removeItem: (key: string) => {
+      store.delete(key);
+    },
+    setItem: (key: string, value: string) => {
+      store.set(key, String(value));
+    },
+  };
+  Object.defineProperty(globalThis, 'localStorage', { value: storageStub, configurable: true });
+  Object.defineProperty(window, 'localStorage', { value: storageStub, configurable: true });
+  window.scrollTo = vi.fn();
+
+  if (!window.matchMedia) {
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+  }
+
+  if (!('IntersectionObserver' in window)) {
+    class MockIntersectionObserver {
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    }
+    Object.defineProperty(window, 'IntersectionObserver', {
+      writable: true,
+      value: MockIntersectionObserver,
+    });
+  }
+
+  if (typeof HTMLDialogElement !== 'undefined') {
+    if (!HTMLDialogElement.prototype.showModal) {
+      HTMLDialogElement.prototype.showModal = function () {
+        this.setAttribute('open', '');
+      };
+    }
+    if (!HTMLDialogElement.prototype.close) {
+      HTMLDialogElement.prototype.close = function () {
+        this.removeAttribute('open');
+      };
+    }
+  }
+}
+
+describe('Portfolio Step 2 bug fixes', () => {
+  beforeEach(() => {
+    ensureDomStubs();
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    TestBed.resetTestingModule();
+  });
+
+  it('BlogService.getAll() should not mutate BLOG_POSTS order', () => {
+    const originalSlugs = BLOG_POSTS.map((p) => p.slug);
+    const service = new BlogService();
+    const sorted = service.getAll();
+
+    expect(sorted).not.toBe(BLOG_POSTS);
+    expect(BLOG_POSTS.map((p) => p.slug)).toEqual(originalSlugs);
+  });
+
+  it('TranslateService should initialize documentElement.lang in constructor', async () => {
+    localStorage.setItem('zen-lang', 'en');
+    await TestBed.configureTestingModule({}).compileComponents();
+    const translate = TestBed.inject(TranslateService);
+
+    expect(translate.lang()).toBe('en');
+    expect(document.documentElement.lang).toBe('en');
+  });
+
+  it('BlogDetailPageComponent should clear post and show 404 when navigating to unknown slug', async () => {
+    localStorage.setItem('zen-lang', 'es');
+    const paramMap$ = new BehaviorSubject(
+      convertToParamMap({ slug: 'angular-signals-reactive-state' }),
+    );
+
+    await TestBed.configureTestingModule({
+      imports: [BlogDetailPageComponent],
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { paramMap: paramMap$.asObservable() } },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(BlogDetailPageComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.post()?.slug).toBe('angular-signals-reactive-state');
+    expect(fixture.componentInstance.notFound()).toBe(false);
+
+    paramMap$.next(convertToParamMap({ slug: 'non-existent-slug' }));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.post()).toBeNull();
+    expect(fixture.componentInstance.notFound()).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('no encontrado');
+  });
+
+  it('ContactSectionComponent should enter error state and render alert when sendMessage emits false', async () => {
+    await TestBed.configureTestingModule({
+      imports: [ContactSectionComponent],
+      providers: [
+        {
+          provide: ContactService,
+          useValue: { sendMessage: () => of(false) },
+        },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(ContactSectionComponent);
+    fixture.detectChanges();
+
+    const comp = fixture.componentInstance;
+    comp.contactForm.setValue({
+      name: 'Emerson',
+      email: 'emerson@example.com',
+      subject: 'Test',
+      message: 'Mensaje de prueba suficientemente largo',
+    });
+
+    comp.onSubmit();
+    fixture.detectChanges();
+
+    expect(comp.submitStatus()).toBe('error');
+    const alert = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
+    expect(alert).toBeTruthy();
+  });
+
+  it('ProjectsSectionComponent should use curated core stack filters, support modal navigation, and avoid close/open race', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+    await TestBed.configureTestingModule({
+      imports: [ProjectsSectionComponent],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(ProjectsSectionComponent);
+    fixture.detectChanges();
+
+    const filterBtns = (fixture.nativeElement as HTMLElement).querySelectorAll('.m3-btn-group-item');
+    expect(filterBtns.length).toBe(4);
+
+    const comp = fixture.componentInstance;
+    comp.filterBy('Spring Boot');
+    fixture.detectChanges();
+    expect(comp.filteredProjects().length).toBe(3);
+
+    comp.filterBy('all');
+    fixture.detectChanges();
+
+    const cards = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.project-card'),
+    );
+    expect(cards.length).toBe(PROJECTS.length);
+    expect(cards.every((c) => c.classList.contains('visible'))).toBe(true);
+
+    // Race check + Prev/Next navigation
+    comp.openModal(PROJECTS[0]);
+    vi.advanceTimersByTime(50);
+    comp.navigateModal(1);
+    expect(comp.selectedProject()?.slug).toBe(PROJECTS[1].slug);
+
+    comp.closeModal();
+    vi.advanceTimersByTime(50);
+    comp.openModal(PROJECTS[2]);
+    vi.advanceTimersByTime(600);
+
+    expect(comp.selectedProject()?.slug).toBe(PROJECTS[2].slug);
+    expect(comp.modalVisible()).toBe(true);
+  });
+
+  it('HomePageComponent and TopbarComponent should render Hero, CodeSnippet, Process, and Projects', async () => {
+    localStorage.setItem('zen-lang', 'es');
+    await TestBed.configureTestingModule({
+      imports: [HomePageComponent, TopbarComponent],
+      providers: [provideRouter([])],
+    }).compileComponents();
+
+    const topbarFixture = TestBed.createComponent(TopbarComponent);
+    topbarFixture.detectChanges();
+    expect(topbarFixture.nativeElement.textContent).toContain('Migatte.Dev');
+    expect(topbarFixture.nativeElement.textContent).toContain('Metodología');
+
+    const homeFixture = TestBed.createComponent(HomePageComponent);
+    homeFixture.detectChanges();
+    const el = homeFixture.nativeElement as HTMLElement;
+    expect(el.querySelector('app-code-snippet')).toBeTruthy();
+    expect(el.querySelector('app-process-section')).toBeTruthy();
+    expect(el.textContent).toContain('Dominio y necesidad');
+    expect(el.textContent).toContain('Importaciones DENRAF');
+    expect(el.textContent).toContain('Suites Vitest');
+  });
+});

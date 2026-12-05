@@ -1,10 +1,11 @@
 import { Injectable, inject, PLATFORM_ID, signal, computed } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { es } from '../i18n/es';
+import { es, Translations } from '../i18n/es';
 import { en } from '../i18n/en';
-import { Translations } from '../i18n/es';
 
 export type Lang = 'es' | 'en';
+
+const LANG_STORAGE_KEY = 'zen-lang';
 
 @Injectable({
   providedIn: 'root',
@@ -19,31 +20,37 @@ export class TranslateService {
 
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
-      const stored = localStorage.getItem('zen-lang') as Lang | null;
-      if (stored === 'es' || stored === 'en') {
-        this.lang.set(stored);
-      } else {
-        // Auto-detect from browser language
-        const browserLang = navigator.language.startsWith('es') ? 'es' : 'en';
-        this.lang.set(browserLang);
+      let stored: string | null = null;
+      try {
+        stored = localStorage.getItem(LANG_STORAGE_KEY);
+      } catch {
+        stored = null;
       }
+
+      const initialLang: Lang =
+        stored === 'es' || stored === 'en'
+          ? stored
+          : navigator.language.startsWith('es')
+            ? 'es'
+            : 'en';
+
+      this.lang.set(initialLang);
+      document.documentElement.lang = initialLang;
     }
   }
 
   toggle() {
-    const next: Lang = this.lang() === 'es' ? 'en' : 'es';
-    this.lang.set(next);
-    if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem('zen-lang', next);
-      // Update html lang attribute for accessibility/SEO
-      document.documentElement.lang = next;
-    }
+    this.setLang(this.lang() === 'es' ? 'en' : 'es');
   }
 
   setLang(lang: Lang) {
     this.lang.set(lang);
     if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem('zen-lang', lang);
+      try {
+        localStorage.setItem(LANG_STORAGE_KEY, lang);
+      } catch {
+        // Ignore storage errors in restricted contexts
+      }
       document.documentElement.lang = lang;
     }
   }

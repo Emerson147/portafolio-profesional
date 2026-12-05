@@ -1,15 +1,12 @@
-import { ProjectVisualType } from './icons.data';
-
-export interface ProjectMetrics {
-  users?: string;
-  uptime?: string;
-  performance?: string;
+export interface ProjectMetric {
+  value: string;
+  label: string;
+  labelEn: string;
 }
 
 export interface Project {
   slug: string;
   title: string;
-  type: ProjectVisualType;
   desc: string;
   tags: string[];
   github?: string;
@@ -18,20 +15,17 @@ export interface Project {
   date: string;
   duration?: string;
   status: 'Completado' | 'En Progreso' | 'Mantenimiento';
-  metrics?: ProjectMetrics;
+  metrics: ProjectMetric[];
   image?: string;
-  // Detail page fields
   challenge?: string;
   solution?: string;
   learnings?: string[];
-  gallery?: string[];
 }
 
 export const PROJECTS: Project[] = [
   {
     slug: 'm3-expressive-ui',
     title: 'M3 Expressive UI · Design System & ERP Showcase',
-    type: 'DASHBOARD',
     desc: 'Sistema de diseño y laboratorio web en Angular 22 desde cero basado en Material 3 Expressive, con módulos interactivos de POS, ventas, inventario, finanzas, telemetría y agenda, respaldado por 47 suites de tests en Vitest.',
     tags: ['Angular', 'Tailwind', 'Design Systems', 'Vitest'],
     github: 'https://github.com/Emerson147/m3-expresive-laboratory',
@@ -39,6 +33,11 @@ export const PROJECTS: Project[] = [
     role: 'Frontend Architect',
     date: '2026',
     status: 'Completado',
+    metrics: [
+      { value: '47', label: 'Suites Vitest', labelEn: 'Vitest suites' },
+      { value: '5', label: 'Window Size Classes', labelEn: 'Window Size Classes' },
+      { value: '3', label: 'Capas OKLCH', labelEn: 'OKLCH layers' },
+    ],
     challenge:
       'Construir una biblioteca de componentes fiel a Material 3 Expressive sin depender de librerías externas de UI, soportando paletas dinámicas en tiempo real, alto contraste y layouts adaptativos.',
     solution:
@@ -53,14 +52,18 @@ export const PROJECTS: Project[] = [
   {
     slug: 'importaciones-denraf',
     title: 'Importaciones DENRAF',
-    type: 'PLATFORM',
-    desc: 'Plataforma ERP/POS en producción (Vercel + Digital Ocean) para importación y venta en ferias. Evolucionó de Angular/Supabase a Java 21, Spring Boot 3.5, Angular 21 (Signals), PostgreSQL 16 y Docker Compose.',
+    desc: 'Plataforma ERP/POS en producción (Vercel + DigitalOcean) para importación y venta en ferias. Evolucionó de Angular/Supabase a Java 21, Spring Boot 3.5, Angular 21 (Signals), PostgreSQL 16 y Docker Compose.',
     tags: ['Spring Boot', 'Angular', 'PostgreSQL', 'Docker'],
     github: 'https://github.com/Emerson147/denraf-backend',
     demo: 'https://demo-denraf.vercel.app',
     role: 'Full Stack Developer',
     date: '2025 - Actual',
     status: 'Completado',
+    metrics: [
+      { value: '3', label: 'Monedas (PEN/USD/EUR)', labelEn: 'Currencies' },
+      { value: '3', label: 'Exports (XLSX/PDF/CSV)', labelEn: 'Export formats' },
+      { value: 'Prod', label: 'Vercel + DigitalOcean', labelEn: 'Vercel + DO' },
+    ],
     challenge:
       'Unificar la operación de ventas en ferias y tienda física con control de inventario por variantes, análisis de rotación, reportes contables y configuración adaptable a distintos rubros.',
     solution:
@@ -75,12 +78,16 @@ export const PROJECTS: Project[] = [
   {
     slug: 'calzados-la-peruanita',
     title: 'Sistema de Ventas e Inventario La Peruanita',
-    type: 'PLATFORM',
     desc: 'Sistema de ventas e inventario en producción para una tienda de calzados. Evolucionó desde una primera entrega web hacia la base modular Full Stack con Angular, Spring Boot y PostgreSQL.',
     tags: ['Spring Boot', 'Angular', 'PostgreSQL', 'JWT'],
     role: 'Full Stack Developer',
     date: 'Jun 2025 - Nov 2025',
     status: 'Completado',
+    metrics: [
+      { value: '3', label: 'Niveles de stock', labelEn: 'Stock levels' },
+      { value: 'JWT', label: 'Roles stateless', labelEn: 'Stateless roles' },
+      { value: 'Prod', label: 'Render + Vercel', labelEn: 'Render + Vercel' },
+    ],
     challenge:
       'Reemplazar una primera versión con fallas por una plataforma estable que manejara inventario jerárquico (producto, color y talla) sin duplicar código base.',
     solution:
@@ -94,13 +101,17 @@ export const PROJECTS: Project[] = [
   {
     slug: 'library-management',
     title: 'Library Management System',
-    type: 'PLATFORM',
     desc: 'Sistema web para gestión de préstamos y devoluciones en bibliotecas con Spring Boot y MySQL, control de catálogo, roles de bibliotecario/lector y penalizaciones.',
     tags: ['Java', 'Spring Boot', 'MySQL'],
     github: 'https://github.com/Emerson147/library-management',
     role: 'Backend Developer',
     date: '2024',
     status: 'Completado',
+    metrics: [
+      { value: '2', label: 'Roles (Lector/Staff)', labelEn: 'Roles' },
+      { value: 'REST', label: 'Spring Boot API', labelEn: 'Spring Boot API' },
+      { value: 'MySQL', label: 'Modelo relacional', labelEn: 'Relational DB' },
+    ],
     challenge:
       'Controlar préstamos, devoluciones y vencimientos separando permisos entre bibliotecarios y lectores.',
     solution:
@@ -113,13 +124,17 @@ export const PROJECTS: Project[] = [
   {
     slug: 'importaciones-den',
     title: 'Importaciones DEN',
-    type: 'PLATFORM',
     desc: 'E-commerce con renderizado del lado del servidor desarrollado con Next.js App Router y Tailwind CSS para una tienda de ropa importada.',
     tags: ['Next.js', 'React', 'Tailwind', 'Responsive'],
     demo: 'https://importaciones-den.vercel.app/',
     role: 'Frontend Developer',
     date: '2025',
     status: 'Completado',
+    metrics: [
+      { value: 'SSR', label: 'Next.js App Router', labelEn: 'Next.js SSR' },
+      { value: '100%', label: 'Responsive UI', labelEn: 'Responsive UI' },
+      { value: 'Prod', label: 'Vercel Edge', labelEn: 'Vercel Edge' },
+    ],
     challenge:
       'Ofrecer un catálogo rápido e indexable con filtros dinámicos y buena experiencia en dispositivos móviles.',
     solution:
