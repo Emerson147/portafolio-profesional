@@ -1,10 +1,12 @@
 import {
+  AfterViewInit,
   Component,
   ElementRef,
   OnDestroy,
   PLATFORM_ID,
   ViewChild,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -42,8 +44,13 @@ type HomeAnchor = (typeof HOME_ANCHORS)[number];
         <!-- Single semantic <nav> landmark: inline M3 pills on md+, floating capsule sheet on mobile -->
         <nav [attr.aria-label]="i18n.t().nav.main_aria" class="flex items-center">
           <ul
+            #navList
             id="primary-nav-list"
-            class="md:flex md:flex-row md:items-center md:gap-1"
+            class="nav-pill-track md:flex md:flex-row md:items-center md:gap-1"
+            [class.nav-pill-ready]="navPillReady()"
+            [class.nav-pill-animate]="navPillAnimate()"
+            [style.--nav-pill-x]="navPillX()"
+            [style.--nav-pill-w]="navPillW()"
             [class.hidden]="!mobileOpen()"
             [class.flex]="mobileOpen()"
             [class.flex-col]="mobileOpen()"
@@ -334,8 +341,47 @@ type HomeAnchor = (typeof HOME_ANCHORS)[number];
         }
       }
 
+      /* Sliding M3 active indicator capsule on desktop (md+) */
+      @media (min-width: 768px) {
+        .nav-pill-track {
+          position: relative;
+        }
+
+        .nav-pill-track::before {
+          content: '';
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: 0;
+          width: var(--nav-pill-w, 0px);
+          transform: translate3d(var(--nav-pill-x, 0px), 0, 0);
+          border-radius: var(--md-sys-shape-corner-full, 9999px);
+          background-color: var(--md-sys-color-primary-container);
+          opacity: 0;
+          pointer-events: none;
+          z-index: 0;
+        }
+
+        .nav-pill-track.nav-pill-ready::before {
+          opacity: 1;
+        }
+
+        .nav-pill-track.nav-pill-ready .nav-pill--active {
+          background-color: transparent;
+        }
+      }
+
+      @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+        .nav-pill-track.nav-pill-animate::before {
+          transition:
+            transform 380ms var(--md-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1)),
+            width 380ms var(--md-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1)),
+            opacity 180ms var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
-        .topbar-capsule {
+        .topbar-capsule,
+        .nav-pill-track::before {
           transition: none;
         }
       }
@@ -349,13 +395,17 @@ type HomeAnchor = (typeof HOME_ANCHORS)[number];
     `,
   ],
 })
-export class TopbarComponent implements OnDestroy {
+export class TopbarComponent implements AfterViewInit, OnDestroy {
   navigation = NAVIGATION;
   isScrolled = signal(false);
   mobileOpen = signal(false);
   paletteOpen = signal(false);
   activeRoute = signal<string>('/');
   activeFragment = signal<HomeAnchor | null>(null);
+  navPillX = signal<string>('0px');
+  navPillW = signal<string>('0px');
+  navPillReady = signal(false);
+  navPillAnimate = signal(false);
 
   theme = inject(ThemeService);
   i18n = inject(TranslateService);
@@ -363,6 +413,7 @@ export class TopbarComponent implements OnDestroy {
   private router = inject(Router);
   private platformId = inject(PLATFORM_ID);
 
+  @ViewChild('navList') private navListRef?: ElementRef<HTMLUListElement>;
   @ViewChild('paletteTrigger') private paletteTriggerRef?: ElementRef<HTMLButtonElement>;
   @ViewChild('palettePanel') private palettePanelRef?: ElementRef<HTMLElement>;
 
@@ -375,7 +426,10 @@ export class TopbarComponent implements OnDestroy {
   });
 
   private routerSub?: Subscription;
+  private navResizeObserver?: ResizeObserver;
   private rafPending = false;
+  private pillRafId = 0;
+  private pillAnimateTimer: ReturnType<typeof setTimeout> | null = null;
   private clickLockUntil = 0;
 
   private onScrollHandler = () => {
@@ -411,6 +465,13 @@ export class TopbarComponent implements OnDestroy {
   constructor() {
     this.syncRouteState(this.router.url);
 
+    effect(() => {
+      this.activeRoute();
+      this.activeFragment();
+      this.i18n.lang();
+      this.schedulePillSync();
+    });
+
     this.routerSub = this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.syncRouteState(event.urlAfterRedirects);
@@ -429,8 +490,26 @@ export class TopbarComponent implements OnDestroy {
     }
   }
 
+  ngAfterViewInit() {
+    if (!isPlatformBrowser(this.platformId)) return;
+
+    const list = this.navListRef?.nativeElement;
+    if (list && typeof ResizeObserver !== 'undefined') {
+      this.navResizeObserver = new ResizeObserver(() => this.schedulePillSync());
+      this.navResizeObserver.observe(list);
+    }
+
+    if (typeof document !== 'undefined' && 'fonts' in document) {
+      document.fonts.ready.then(() => this.schedulePillSync());
+    }
+    this.schedulePillSync();
+  }
+
   ngOnDestroy() {
     this.routerSub?.unsubscribe();
+    this.navResizeObserver?.disconnect();
+    if (this.pillRafId) cancelAnimationFrame(this.pillRafId);
+    if (this.pillAnimateTimer) clearTimeout(this.pillAnimateTimer);
     if (isPlatformBrowser(this.platformId)) {
       window.removeEventListener('scroll', this.onScrollHandler);
       document.removeEventListener('keydown', this.onKeydownHandler);
@@ -474,10 +553,58 @@ export class TopbarComponent implements OnDestroy {
 
   navPillClass(active: boolean): string {
     const base =
-      'nav-pill focus-ring-m3 relative inline-flex items-center justify-between md:justify-center gap-2 w-full md:w-auto px-3.5 py-2.5 md:py-1.5 rounded-m3-full text-sm transition-[background-color,color,transform] duration-200 active:scale-[0.97] whitespace-nowrap no-underline';
+      'nav-pill focus-ring-m3 relative z-10 inline-flex items-center justify-between md:justify-center gap-2 w-full md:w-auto px-3.5 py-2.5 md:py-1.5 rounded-m3-full text-sm transition-[background-color,color,transform] duration-200 active:scale-[0.97] whitespace-nowrap no-underline';
     return active
-      ? `${base} bg-primary-box text-on-primary-box font-semibold`
+      ? `${base} nav-pill--active bg-primary-box text-on-primary-box font-semibold`
       : `${base} text-muted hover:text-main hover:bg-surface-box font-medium`;
+  }
+
+  private schedulePillSync() {
+    if (!isPlatformBrowser(this.platformId)) return;
+    if (this.pillRafId) cancelAnimationFrame(this.pillRafId);
+    this.pillRafId = requestAnimationFrame(() => {
+      this.pillRafId = 0;
+      this.syncNavPill();
+    });
+  }
+
+  private syncNavPill() {
+    const list = this.navListRef?.nativeElement;
+    if (!list || window.innerWidth < 768) {
+      this.navPillReady.set(false);
+      this.navPillAnimate.set(false);
+      return;
+    }
+
+    const activeLink = list.querySelector<HTMLElement>('a[aria-current]');
+    if (!activeLink) {
+      this.navPillReady.set(false);
+      this.navPillAnimate.set(false);
+      return;
+    }
+
+    const listRect = list.getBoundingClientRect();
+    const linkRect = activeLink.getBoundingClientRect();
+    if (linkRect.width <= 0) return;
+
+    const nextX = Math.round((linkRect.left - listRect.left) * 10) / 10;
+    const nextW = Math.round(linkRect.width * 10) / 10;
+    const wasReady = this.navPillReady();
+
+    this.navPillX.set(`${nextX}px`);
+    this.navPillW.set(`${nextW}px`);
+    this.navPillReady.set(true);
+
+    if (!wasReady) {
+      this.navPillAnimate.set(false);
+      if (this.pillAnimateTimer) clearTimeout(this.pillAnimateTimer);
+      // Enable glide transitions on the next frame so initial appearance snaps cleanly onto the active item
+      this.pillAnimateTimer = setTimeout(() => {
+        if (this.navPillReady()) {
+          this.navPillAnimate.set(true);
+        }
+      }, 20);
+    }
   }
 
   onAnchorClick(event: Event, item: NavItem) {

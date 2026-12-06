@@ -86,44 +86,44 @@
   /* --- 1.6 Tonal Palette: Neutral (Surfaces & Containers — Warm Mineral Stone / Sumi Ink) ---
      Subtle stone warmth in Light (hue 85) and calm obsidian ink in Dark (hue 158). */
   --md-ref-palette-neutral0: oklch(0% 0 0);
-  --md-ref-palette-neutral4: oklch(10% 0.005 var(--seed-hue));
-  --md-ref-palette-neutral6: oklch(13% 0.006 var(--seed-hue));
-  --md-ref-palette-neutral10: oklch(16.5% 0.007 var(--seed-hue));
-  --md-ref-palette-neutral12: oklch(19.5% 0.008 var(--seed-hue));
-  --md-ref-palette-neutral17: oklch(23% 0.008 var(--seed-hue));
-  --md-ref-palette-neutral20: oklch(25.5% 0.008 var(--seed-hue));
-  --md-ref-palette-neutral22: oklch(28% 0.008 var(--seed-hue));
-  --md-ref-palette-neutral24: oklch(31% 0.008 var(--seed-hue));
-  --md-ref-palette-neutral30: oklch(37% 0.008 var(--seed-hue));
-  --md-ref-palette-neutral40: oklch(47% 0.008 var(--seed-hue));
-  --md-ref-palette-neutral50: oklch(56% 0.008 var(--seed-hue));
-  --md-ref-palette-neutral60: oklch(65% 0.008 var(--seed-hue));
-  --md-ref-palette-neutral70: oklch(74% 0.008 var(--seed-hue));
-  --md-ref-palette-neutral80: oklch(82% 0.007 85);
-  --md-ref-palette-neutral87: oklch(85% 0.007 85);
-  --md-ref-palette-neutral90: oklch(87.5% 0.007 85);
-  --md-ref-palette-neutral92: oklch(90% 0.007 85);
-  --md-ref-palette-neutral94: oklch(92.5% 0.006 85);
-  --md-ref-palette-neutral95: oklch(94.5% 0.006 85);
-  --md-ref-palette-neutral96: oklch(95.5% 0.006 85);
-  --md-ref-palette-neutral98: oklch(97.5% 0.005 85);
-  --md-ref-palette-neutral99: oklch(98.5% 0.004 85);
-  --md-ref-palette-neutral100: oklch(99.5% 0.002 85);
+  --md-ref-palette-neutral4: oklch(10% 0.016 var(--seed-hue));
+  --md-ref-palette-neutral6: oklch(13% 0.020 var(--seed-hue));
+  --md-ref-palette-neutral10: oklch(16.5% 0.023 var(--seed-hue));
+  --md-ref-palette-neutral12: oklch(19.5% 0.025 var(--seed-hue));
+  --md-ref-palette-neutral17: oklch(23% 0.026 var(--seed-hue));
+  --md-ref-palette-neutral20: oklch(25.5% 0.025 var(--seed-hue));
+  --md-ref-palette-neutral22: oklch(28% 0.025 var(--seed-hue));
+  --md-ref-palette-neutral24: oklch(31% 0.024 var(--seed-hue));
+  --md-ref-palette-neutral30: oklch(37% 0.022 var(--seed-hue));
+  --md-ref-palette-neutral40: oklch(47% 0.020 var(--seed-hue));
+  --md-ref-palette-neutral50: oklch(56% 0.018 var(--seed-hue));
+  --md-ref-palette-neutral60: oklch(65% 0.016 var(--seed-hue));
+  --md-ref-palette-neutral70: oklch(74% 0.014 var(--seed-hue));
+  --md-ref-palette-neutral80: oklch(81% 0.020 var(--seed-hue));
+  --md-ref-palette-neutral87: oklch(85% 0.020 var(--seed-hue));
+  --md-ref-palette-neutral90: oklch(87.5% 0.020 var(--seed-hue));
+  --md-ref-palette-neutral92: oklch(90% 0.019 var(--seed-hue));
+  --md-ref-palette-neutral94: oklch(92.5% 0.017 var(--seed-hue));
+  --md-ref-palette-neutral95: oklch(94.5% 0.015 var(--seed-hue));
+  --md-ref-palette-neutral96: oklch(95.5% 0.014 var(--seed-hue));
+  --md-ref-palette-neutral98: oklch(97.5% 0.010 var(--seed-hue));
+  --md-ref-palette-neutral99: oklch(98.5% 0.007 var(--seed-hue));
+  --md-ref-palette-neutral100: oklch(99.5% 0.004 var(--seed-hue));
 
   /* --- 1.7 Tonal Palette: Neutral Variant (Outlines & Surface Variants) --- */
   --md-ref-palette-neutral-variant0: oklch(0% 0 0);
-  --md-ref-palette-neutral-variant10: oklch(18% 0.008 var(--seed-hue));
-  --md-ref-palette-neutral-variant20: oklch(24% 0.009 var(--seed-hue));
-  --md-ref-palette-neutral-variant30: oklch(28% 0.009 var(--seed-hue));
-  --md-ref-palette-neutral-variant40: oklch(41% 0.008 var(--seed-hue));
-  --md-ref-palette-neutral-variant50: oklch(55% 0.009 var(--seed-hue));
-  --md-ref-palette-neutral-variant60: oklch(58% 0.008 var(--seed-hue));
-  --md-ref-palette-neutral-variant70: oklch(73% 0.008 85);
-  --md-ref-palette-neutral-variant80: oklch(85% 0.006 85);
-  --md-ref-palette-neutral-variant90: oklch(91% 0.006 85);
-  --md-ref-palette-neutral-variant95: oklch(95% 0.005 85);
-  --md-ref-palette-neutral-variant98: oklch(98% 0.004 85);
-  --md-ref-palette-neutral-variant99: oklch(99% 0.003 85);
+  --md-ref-palette-neutral-variant10: oklch(18% 0.018 var(--seed-hue));
+  --md-ref-palette-neutral-variant20: oklch(24% 0.020 var(--seed-hue));
+  --md-ref-palette-neutral-variant30: oklch(28% 0.022 var(--seed-hue));
+  --md-ref-palette-neutral-variant40: oklch(41% 0.022 var(--seed-hue));
+  --md-ref-palette-neutral-variant50: oklch(55% 0.022 var(--seed-hue));
+  --md-ref-palette-neutral-variant60: oklch(58% 0.020 var(--seed-hue));
+  --md-ref-palette-neutral-variant70: oklch(75% 0.022 var(--seed-hue));
+  --md-ref-palette-neutral-variant80: oklch(85.5% 0.020 var(--seed-hue));
+  --md-ref-palette-neutral-variant90: oklch(91% 0.016 var(--seed-hue));
+  --md-ref-palette-neutral-variant95: oklch(95% 0.012 var(--seed-hue));
+  --md-ref-palette-neutral-variant98: oklch(98% 0.007 var(--seed-hue));
+  --md-ref-palette-neutral-variant99: oklch(99% 0.004 var(--seed-hue));
   --md-ref-palette-neutral-variant100: oklch(100% 0 0);
 
   /* --- 1.8 Tonal Palette: Error --- */
@@ -248,9 +248,9 @@
   /* --- 2.10 Scrim, Shadow & Expressive Glow --- */
   --md-sys-color-shadow: oklch(0% 0 0 / 0.14);
   --md-sys-color-scrim: oklch(0% 0 0 / 0.35);
-  --md-sys-hero-glow: oklch(72% 0.08 var(--seed-hue) / 0.16);
-  --md-sys-hero-glow-secondary: oklch(76% 0.07 var(--tertiary-hue) / 0.12);
-  --md-sys-hero-glow-ambient: oklch(78% 0.06 calc(var(--seed-hue) - 36) / 0.10);
+  --md-sys-hero-glow: oklch(72% 0.095 var(--seed-hue) / 0.22);
+  --md-sys-hero-glow-secondary: oklch(76% 0.08 var(--tertiary-hue) / 0.16);
+  --md-sys-hero-glow-ambient: oklch(78% 0.07 calc(var(--seed-hue) - 36) / 0.14);
 
   /* =========================================================
      3. M3 SYSTEM STATE TOKENS (--md-sys-state-*)
@@ -280,9 +280,9 @@
 
   /* Surfaces & Containers */
   --md-sys-color-background: var(--md-ref-palette-neutral6);
-  --md-sys-color-on-background: oklch(93% 0.005 85);
+  --md-sys-color-on-background: oklch(94% 0.012 var(--seed-hue));
   --md-sys-color-surface: var(--md-ref-palette-neutral6);
-  --md-sys-color-surface-dim: oklch(10% 0.004 var(--seed-hue));
+  --md-sys-color-surface-dim: oklch(10% 0.016 var(--seed-hue));
   --md-sys-color-surface-bright: var(--md-ref-palette-neutral24);
   --md-sys-color-surface-container-lowest: var(--md-ref-palette-neutral4);
   --md-sys-color-surface-container-low: var(--md-ref-palette-neutral10);
@@ -328,22 +328,22 @@
   --md-sys-color-on-warning-container: var(--md-ref-palette-warning90);
 
   /* Text, Outlines & Overlays */
-  --md-sys-color-on-surface: oklch(93% 0.005 85);
+  --md-sys-color-on-surface: oklch(94% 0.012 var(--seed-hue));
   --md-sys-color-on-surface-variant: var(--md-ref-palette-neutral-variant70);
   --md-sys-color-outline: var(--md-ref-palette-neutral-variant50);
   --md-sys-color-outline-variant: var(--md-ref-palette-neutral-variant30);
 
   /* Inverse Roles */
   --md-sys-color-inverse-surface: var(--md-ref-palette-neutral-variant90);
-  --md-sys-color-inverse-on-surface: oklch(16% 0.006 var(--seed-hue));
+  --md-sys-color-inverse-on-surface: oklch(16% 0.022 var(--seed-hue));
   --md-sys-color-inverse-primary: var(--md-ref-palette-primary40);
 
   /* Scrim, Shadow & Expressive Glow */
   --md-sys-color-shadow: oklch(0% 0 0 / 0.55);
   --md-sys-color-scrim: oklch(0% 0 0 / 0.55);
-  --md-sys-hero-glow: oklch(62% 0.10 var(--seed-hue) / 0.18);
-  --md-sys-hero-glow-secondary: oklch(60% 0.09 var(--tertiary-hue) / 0.14);
-  --md-sys-hero-glow-ambient: oklch(54% 0.08 calc(var(--seed-hue) - 38) / 0.14);
+  --md-sys-hero-glow: oklch(62% 0.11 var(--seed-hue) / 0.24);
+  --md-sys-hero-glow-secondary: oklch(60% 0.09 var(--tertiary-hue) / 0.16);
+  --md-sys-hero-glow-ambient: oklch(54% 0.09 calc(var(--seed-hue) - 38) / 0.16);
 }
 
 @supports (linear-gradient(in oklab, white, black)) {

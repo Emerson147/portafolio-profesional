@@ -10,7 +10,7 @@ import { CommonModule } from '@angular/common';
       <!-- Subtle Zen ambient mineral wash (no grid lines) -->
       <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
         <div
-          class="absolute -top-40 left-1/2 -translate-x-1/2 w-full max-w-6xl h-[460px] rounded-full opacity-55 blur-[140px]"
+          class="absolute -top-40 left-1/2 -translate-x-1/2 w-full max-w-6xl h-[460px] rounded-full opacity-75 blur-[140px]"
           style="background: radial-gradient(ellipse at center, var(--md-sys-hero-glow) 0%, transparent 72%);"
         ></div>
       </div>

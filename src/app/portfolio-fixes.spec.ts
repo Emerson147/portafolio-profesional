@@ -346,4 +346,55 @@ describe('Portfolio Step 2 bug fixes', () => {
     const subjectInput = el.querySelector<HTMLInputElement>('#contact-form input#subject');
     expect(subjectInput?.value).toBe('Consulta: Plataforma ERP / POS a medida');
   });
+
+  it('TopbarComponent should glide active pill horizontally between desktop nav items', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'] });
+    const origInnerWidth = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { value: 1280, configurable: true });
+
+    try {
+      await TestBed.configureTestingModule({
+        imports: [TopbarComponent],
+        providers: [provideRouter([])],
+      }).compileComponents();
+
+      const fixture = TestBed.createComponent(TopbarComponent);
+      fixture.detectChanges();
+      const comp = fixture.componentInstance;
+      const el = fixture.nativeElement as HTMLElement;
+      const navList = el.querySelector<HTMLUListElement>('ul#primary-nav-list');
+      const projectsLink = el.querySelector<HTMLAnchorElement>('a[href="/#projects"]');
+      const contactLink = el.querySelector<HTMLAnchorElement>('a[href="/#contact-form"]');
+
+      expect(navList && projectsLink && contactLink).toBeTruthy();
+
+      navList!.getBoundingClientRect = () => ({ left: 200, width: 420 } as DOMRect);
+      projectsLink!.getBoundingClientRect = () => ({ left: 360, width: 96 } as DOMRect);
+      contactLink!.getBoundingClientRect = () => ({ left: 460, width: 92 } as DOMRect);
+
+      comp.activeFragment.set('projects');
+      fixture.detectChanges();
+      vi.advanceTimersByTime(50);
+      fixture.detectChanges();
+
+      expect(comp.navPillReady()).toBe(true);
+      expect(comp.navPillAnimate()).toBe(true);
+      expect(comp.navPillX()).toBe('160px');
+      expect(comp.navPillW()).toBe('96px');
+      expect(navList!.style.getPropertyValue('--nav-pill-x')).toBe('160px');
+
+      const gsap = TestBed.inject(GsapService);
+      vi.spyOn(gsap, 'scrollTo').mockImplementation(() => {});
+      contactLink!.click();
+      fixture.detectChanges();
+      vi.advanceTimersByTime(30);
+      fixture.detectChanges();
+
+      expect(comp.navPillX()).toBe('260px');
+      expect(comp.navPillW()).toBe('92px');
+      expect(navList!.classList.contains('nav-pill-animate')).toBe(true);
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { value: origInnerWidth, configurable: true });
+    }
+  });
 });
