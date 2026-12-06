@@ -4,7 +4,7 @@
   <!-- Homepage -->
   <url>
     <loc>https://migattedev.me/</loc>
-    <lastmod>2026-02-18</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -12,7 +12,7 @@
   <!-- Blog / Jardín Digital -->
   <url>
     <loc>https://migattedev.me/blog</loc>
-    <lastmod>2026-02-18</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -35,6 +35,13 @@
   <url>
     <loc>https://migattedev.me/blog/ci-cd-github-actions-docker</loc>
     <lastmod>2025-02-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://migattedev.me/blog/documentacion-completa-del-sistema</loc>
+    <lastmod>2025-02-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
