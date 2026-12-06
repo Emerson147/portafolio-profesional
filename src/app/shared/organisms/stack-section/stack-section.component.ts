@@ -1,19 +1,30 @@
-import { Component, inject, computed } from '@angular/core';
+import { Component, inject, signal, computed, viewChildren, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateService } from '../../../core/services/translate.service';
 import { IconComponent, MaterialIconName } from '../../atoms/icon/icon.component';
 import { SectionHeaderComponent } from '../../atoms/section-header/section-header.component';
 
-interface TechItem {
-  name: string;
-  years?: number;
-  icon: MaterialIconName;
+interface PillarIconSpec {
+  headerIcon: MaterialIconName;
+  itemIcons: MaterialIconName[];
 }
 
-interface TechCategoryBase {
-  icon: MaterialIconName;
-  items: TechItem[];
-}
+const PILLAR_ICONS: PillarIconSpec[] = [
+  {
+    headerIcon: 'dns',
+    itemIcons: ['code2', 'api', 'database', 'security'],
+  },
+  {
+    headerIcon: 'web',
+    itemIcons: ['layers', 'palette', 'auto_awesome', 'web'],
+  },
+];
+
+const LAYER_ICONS: Record<string, MaterialIconName> = {
+  architecture: 'hub',
+  testing: 'science',
+  infra: 'deployed_code',
+};
 
 @Component({
   selector: 'app-stack-section',
@@ -27,46 +38,46 @@ interface TechCategoryBase {
           [subtitle]="i18n.t().stack.subtitle"
         />
 
-        <!-- M3 Borderless Tonal Grid 2x2 -->
-        <div class="grid md:grid-cols-2 gap-6">
-          @for (category of localizedCategories(); track category.title) {
-            <div class="rounded-[28px] bg-surface-low p-7 sm:p-8">
+        <!-- Primary Technical Pillars (Purpose-first, zero age counters) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          @for (pillar of localizedPillars(); track pillar.title) {
+            <div class="rounded-[28px] bg-surface-low p-7 sm:p-8 flex flex-col">
               <div class="flex items-center gap-3.5 pb-5 mb-5 border-b border-outline-sub/55">
                 <div
                   class="w-11 h-11 rounded-m3-md bg-primary-box text-on-primary-box flex items-center justify-center shrink-0"
                   aria-hidden="true"
                 >
-                  <app-icon [name]="category.icon" [size]="21" />
+                  <app-icon [name]="pillar.headerIcon" [size]="21" />
                 </div>
                 <div>
                   <h3 class="text-title-lg-emphasized text-main">
-                    {{ category.title }}
+                    {{ pillar.title }}
                   </h3>
                   <p class="font-mono text-label-md text-muted">
-                    {{ category.subtitle }}
+                    {{ pillar.subtitle }}
                   </p>
                 </div>
               </div>
 
-              <ul class="space-y-3 list-none m-0 p-0">
-                @for (item of category.items; track item.name) {
-                  <li class="flex items-center justify-between gap-4 py-1">
-                    <div class="flex items-center gap-3 min-w-0">
-                      <app-icon [name]="item.icon" [size]="18" class="text-primary shrink-0" />
-                      <span class="text-body-md font-medium text-main truncate">
-                        {{ item.name }}
-                      </span>
+              <ul class="space-y-3.5 list-none m-0 p-0">
+                @for (item of pillar.items; track item.name) {
+                  <li
+                    class="group flex items-start gap-3.5 p-3 -mx-3 rounded-[16px] hover:bg-surface/75 transition-colors duration-200"
+                  >
+                    <div
+                      class="w-9 h-9 rounded-[12px] bg-surface text-primary flex items-center justify-center shrink-0 mt-0.5 transition-colors duration-200 group-hover:bg-primary-box group-hover:text-on-primary-box"
+                      aria-hidden="true"
+                    >
+                      <app-icon [name]="item.icon" [size]="18" [hoverFill]="true" />
                     </div>
-                    @if (item.years) {
-                      <span class="font-mono text-label-md text-muted tabular-nums shrink-0">
-                        {{ item.years }}
-                        {{
-                          item.years === 1
-                            ? i18n.t().stack.year_singular
-                            : i18n.t().stack.year_plural
-                        }}
-                      </span>
-                    }
+                    <div class="min-w-0">
+                      <p class="text-body-md font-semibold text-main leading-snug">
+                        {{ item.name }}
+                      </p>
+                      <p class="text-[13.5px] text-muted leading-relaxed mt-0.5">
+                        {{ item.role }}
+                      </p>
+                    </div>
                   </li>
                 }
               </ul>
@@ -74,18 +85,83 @@ interface TechCategoryBase {
           }
         </div>
 
-        <!-- Core stack footer strip -->
-        <div
-          class="mt-10 pt-8 border-t border-outline-sub/60 flex flex-wrap items-center gap-x-6 gap-y-3"
-        >
-          <span class="font-mono text-label-md text-muted">
-            {{ i18n.t().stack.main_stack }}:
-          </span>
-          @for (tech of featuredTechs; track tech.name) {
-            <span class="inline-flex items-center gap-2 font-mono text-body-md text-main">
-              <app-icon [name]="tech.icon" [size]="17" class="text-primary shrink-0" />
-              {{ tech.name }}
-            </span>
+        <!-- Engineering & Operations Inspector (M3 Connected Button Group Tabs) -->
+        <div class="rounded-[28px] bg-surface-low p-7 sm:p-9 mt-6">
+          <div
+            class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 pb-6 border-b border-outline-sub/55"
+          >
+            <div>
+              <h3 class="text-title-lg-emphasized text-main">
+                {{ i18n.t().stack.layer_heading }}
+              </h3>
+              <p class="text-body-md text-muted mt-1">
+                {{ i18n.t().stack.layer_subtitle }}
+              </p>
+            </div>
+
+            <div
+              class="m3-btn-group shrink-0"
+              role="tablist"
+              [attr.aria-label]="i18n.t().stack.layer_aria"
+            >
+              @for (layer of layers(); track layer.id; let idx = $index) {
+                @let isActive = activeLayerId() === layer.id;
+                <button
+                  #tabEl
+                  type="button"
+                  role="tab"
+                  [id]="'stack-tab-' + layer.id"
+                  [attr.aria-selected]="isActive"
+                  [attr.aria-controls]="'stack-panel-' + layer.id"
+                  [attr.tabindex]="isActive ? 0 : -1"
+                  (click)="selectLayer(layer.id)"
+                  (keydown)="onTabKeydown($event, idx)"
+                  class="m3-btn-group-item focus-ring-m3 font-mono text-label-md"
+                >
+                  <app-icon [name]="layerIcon(layer.id)" [size]="16" [filled]="isActive" />
+                  <span>{{ layer.label }}</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          @for (layer of [activeLayer()]; track layer.id) {
+            <div
+              role="tabpanel"
+              [id]="'stack-panel-' + layer.id"
+              [attr.aria-labelledby]="'stack-tab-' + layer.id"
+              class="overflow-hidden"
+              [class.stack-panel--forward]="transitionDir() === 'forward'"
+              [class.stack-panel--backward]="transitionDir() === 'backward'"
+            >
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6 md:min-h-[168px]">
+                @for (card of layer.cards; track card.title; let i = $index) {
+                  <div
+                    class="stack-card rounded-[20px] bg-surface hover:bg-surface-box/65 p-5 sm:p-6 flex flex-col justify-between gap-3 transition-[background-color,transform] duration-200 ease-m3-standard hover:-translate-y-0.5"
+                    [style.--stagger-idx]="i"
+                  >
+                    <div>
+                      <span class="font-mono text-label-sm text-primary font-semibold tabular-nums">
+                        {{ (i + 1).toString().padStart(2, '0') }}
+                      </span>
+                      <h4 class="text-title-md-emphasized text-main mt-1.5 mb-2">
+                        {{ card.title }}
+                      </h4>
+                      <p class="text-[13.5px] text-muted leading-relaxed">
+                        {{ card.detail }}
+                      </p>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <div
+                class="stack-applied pt-5 mt-6 border-t border-outline-sub/45 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-label-md"
+              >
+                <span class="text-muted">{{ i18n.t().stack.applied_in }}</span>
+                <span class="text-primary font-semibold">{{ layer.applied }}</span>
+              </div>
+            </div>
           }
         </div>
       </div>
@@ -96,64 +172,138 @@ interface TechCategoryBase {
       :host {
         display: block;
       }
+
+      @keyframes stackSharedForward {
+        from {
+          opacity: 0;
+          transform: translate3d(20px, 0, 0) scale(0.985);
+        }
+        to {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+      }
+
+      @keyframes stackSharedBackward {
+        from {
+          opacity: 0;
+          transform: translate3d(-20px, 0, 0) scale(0.985);
+        }
+        to {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+      }
+
+      @keyframes stackAppliedIn {
+        from {
+          opacity: 0;
+          transform: translate3d(0, 6px, 0);
+        }
+        to {
+          opacity: 1;
+          transform: translate3d(0, 0, 0);
+        }
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .stack-panel--forward .stack-card {
+          animation: stackSharedForward 340ms var(--md-sys-motion-easing-emphasized-decelerate)
+            calc(var(--stagger-idx, 0) * 45ms) both;
+        }
+
+        .stack-panel--backward .stack-card {
+          animation: stackSharedBackward 340ms var(--md-sys-motion-easing-emphasized-decelerate)
+            calc(var(--stagger-idx, 0) * 45ms) both;
+        }
+
+        .stack-panel--forward .stack-applied,
+        .stack-panel--backward .stack-applied {
+          animation: stackAppliedIn 280ms var(--md-sys-motion-easing-emphasized-decelerate) 95ms
+            both;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .stack-panel--forward .stack-card,
+        .stack-panel--backward .stack-card,
+        .stack-panel--forward .stack-applied,
+        .stack-panel--backward .stack-applied {
+          animation: m3ReducedFadeIn 150ms linear both;
+        }
+
+        .stack-card {
+          transition: none;
+          transform: none !important;
+        }
+      }
     `,
   ],
 })
 export class StackSectionComponent {
   i18n = inject(TranslateService);
 
-  private baseCategories: TechCategoryBase[] = [
-    {
-      icon: 'dns',
-      items: [
-        { name: 'Java 21', years: 2, icon: 'code2' },
-        { name: 'Spring Boot 3.5', years: 2, icon: 'api' },
-        { name: 'PostgreSQL 16', years: 2, icon: 'database' },
-        { name: 'JUnit 5 / Mockito', years: 1, icon: 'science' },
-      ],
-    },
-    {
-      icon: 'web',
-      items: [
-        { name: 'Angular 21/22 (Signals)', years: 2, icon: 'layers' },
-        { name: 'Tailwind CSS 4', years: 2, icon: 'palette' },
-        { name: 'Design Systems (M3 / OKLCH)', years: 1, icon: 'auto_awesome' },
-        { name: 'Vitest', years: 1, icon: 'verified' },
-      ],
-    },
-    {
-      icon: 'deployed_code',
-      items: [
-        { name: 'Git / GitHub', years: 2, icon: 'gitBranch' },
-        { name: 'Linux', years: 2, icon: 'terminal' },
-        { name: 'Postman / Bruno', years: 2, icon: 'speed' },
-        { name: 'Docker Compose', years: 1, icon: 'cloud' },
-      ],
-    },
-    {
-      icon: 'architecture',
-      items: [
-        { name: 'Scrum / Agile', years: 2, icon: 'schedule' },
-        { name: 'Hexagonal Architecture & DDD', years: 1, icon: 'hub' },
-        { name: 'REST & JWT Design', years: 2, icon: 'security' },
-        { name: 'Git Flow', years: 2, icon: 'account_tree' },
-      ],
-    },
-  ];
+  private tabRefs = viewChildren<ElementRef<HTMLButtonElement>>('tabEl');
 
-  localizedCategories = computed(() => {
-    const labels = this.i18n.t().stack.categories;
-    return this.baseCategories.map((cat, idx) => ({
-      ...cat,
-      title: labels[idx]?.title ?? '',
-      subtitle: labels[idx]?.subtitle ?? '',
-    }));
+  activeLayerId = signal<string>('architecture');
+  transitionDir = signal<'none' | 'forward' | 'backward'>('none');
+
+  localizedPillars = computed(() =>
+    this.i18n.t().stack.pillars.map((pillar, idx) => {
+      const iconSpec = PILLAR_ICONS[idx] ?? PILLAR_ICONS[0];
+      return {
+        ...pillar,
+        headerIcon: iconSpec.headerIcon,
+        items: pillar.items.map((item, itemIdx) => ({
+          ...item,
+          icon: iconSpec.itemIcons[itemIdx] ?? 'code2',
+        })),
+      };
+    }),
+  );
+
+  layers = computed(() => this.i18n.t().stack.layers);
+
+  activeLayer = computed(() => {
+    const id = this.activeLayerId();
+    const list = this.layers();
+    return list.find((layer) => layer.id === id) ?? list[0];
   });
 
-  featuredTechs: { name: string; icon: MaterialIconName }[] = [
-    { name: 'Spring Boot', icon: 'api' },
-    { name: 'Angular', icon: 'layers' },
-    { name: 'Docker', icon: 'deployed_code' },
-    { name: 'PostgreSQL', icon: 'database' },
-  ];
+  selectLayer(id: string) {
+    if (id === this.activeLayerId()) return;
+    const list = this.layers();
+    const prevIdx = list.findIndex((layer) => layer.id === this.activeLayerId());
+    const nextIdx = list.findIndex((layer) => layer.id === id);
+    if (prevIdx !== -1 && nextIdx !== -1) {
+      this.transitionDir.set(nextIdx > prevIdx ? 'forward' : 'backward');
+    }
+    this.activeLayerId.set(id);
+  }
+
+  onTabKeydown(event: KeyboardEvent, currentIndex: number) {
+    const list = this.layers();
+    if (list.length === 0) return;
+
+    let nextIndex = -1;
+    if (event.key === 'ArrowRight') {
+      nextIndex = (currentIndex + 1) % list.length;
+    } else if (event.key === 'ArrowLeft') {
+      nextIndex = (currentIndex - 1 + list.length) % list.length;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = list.length - 1;
+    }
+
+    if (nextIndex === -1) return;
+
+    event.preventDefault();
+    this.selectLayer(list[nextIndex].id);
+    this.tabRefs()[nextIndex]?.nativeElement?.focus();
+  }
+
+  layerIcon(id: string): MaterialIconName {
+    return LAYER_ICONS[id] ?? 'hub';
+  }
 }

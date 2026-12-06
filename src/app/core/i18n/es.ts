@@ -83,50 +83,146 @@ export const es = {
   },
   stack: {
     title: 'Stack tecnológico',
-    subtitle: 'Herramientas elegidas por madurez en producción, mantenibilidad y rendimiento.',
-    main_stack: 'Núcleo habitual',
-    year_singular: 'año',
-    year_plural: 'años',
-    categories: [
-      { title: 'Backend Core', subtitle: 'Java & persistencia' },
-      { title: 'Frontend', subtitle: 'Angular & UI systems' },
-      { title: 'Infraestructura', subtitle: 'Contenedores & herramientas' },
-      { title: 'Arquitectura', subtitle: 'Diseño & flujo' },
+    subtitle:
+      'Herramientas elegidas por lo que resuelven en producción: consistencia transaccional, claridad de dominio y UI mantenible.',
+    pillars: [
+      {
+        title: 'Backend & Persistencia',
+        subtitle: 'Dominio transaccional y datos',
+        items: [
+          { name: 'Java 21', role: 'Records, código limpio y lógica de dominio tipada' },
+          { name: 'Spring Boot 3.5', role: 'APIs RESTful, @Transactional y contratos OpenAPI' },
+          { name: 'PostgreSQL 16', role: 'Esquemas relacionales por variantes, índices y consultas' },
+          { name: 'Spring Security & JWT', role: 'Autenticación stateless y control de acceso por roles' },
+        ],
+      },
+      {
+        title: 'Frontend & Design Systems',
+        subtitle: 'Interfaces reactivas y tokens',
+        items: [
+          { name: 'Angular 21 / 22', role: 'Signals, PWAs reactivas y arquitectura modular' },
+          { name: 'Tailwind CSS 4', role: 'Puente @theme, grids adaptativos y estilos componibles' },
+          { name: 'Design Systems', role: 'Tokens en OKLCH, Material 3 Expressive y accesibilidad' },
+          { name: 'Next.js / React', role: 'Storefronts con renderizado SSR y rutas dinámicas' },
+        ],
+      },
+    ],
+    layer_heading: 'Ingeniería y operación',
+    layer_subtitle: 'Prácticas que sostienen cada sistema desde el modelo hasta producción.',
+    layer_aria: 'Capas de ingeniería y operación',
+    applied_in: 'En producción:',
+    layers: [
+      {
+        id: 'architecture',
+        label: 'Arquitectura',
+        applied: 'Importaciones DENRAF · La Peruanita · Library Management',
+        cards: [
+          {
+            title: 'Hexagonal & DDD',
+            detail:
+              'Puertos, casos de uso transaccionales y adaptadores que aíslan el negocio del framework.',
+          },
+          {
+            title: 'Strategy Pattern',
+            detail:
+              'Reglas intercambiables para rotación de stock (Activo/Lento/Congelado) y análisis ABC.',
+          },
+          {
+            title: 'Reuso por Feature Flags',
+            detail:
+              'Base modular adaptable por configuración (color, talla, monedas) sin duplicar lógica.',
+          },
+        ],
+      },
+      {
+        id: 'testing',
+        label: 'Testing & QA',
+        applied: 'M3 Expressive UI · Importaciones DENRAF',
+        cards: [
+          {
+            title: 'Vitest (47 suites)',
+            detail:
+              'Tests unitarios de componentes, tokens OKLCH, física de motion y layouts adaptativos.',
+          },
+          {
+            title: 'JUnit 5 & Mockito',
+            detail:
+              'Verificación aislada de casos de uso, reglas de negocio y flujos transaccionales.',
+          },
+          {
+            title: 'Contratos y bordes claros',
+            detail:
+              'Validación estricta de DTOs, estados explícitos de error y fallbacks predecibles.',
+          },
+        ],
+      },
+      {
+        id: 'infra',
+        label: 'Infraestructura',
+        applied: 'Importaciones DENRAF · La Peruanita · Importaciones DEN',
+        cards: [
+          {
+            title: 'Docker Compose',
+            detail:
+              'Entornos reproducibles para backend Spring Boot y PostgreSQL listos para servidor.',
+          },
+          {
+            title: 'Vercel, DigitalOcean & Render',
+            detail:
+              'Despliegue separado de frontends SPA/SSR en edge y APIs Java contenedorizadas.',
+          },
+          {
+            title: 'Reportería & Flujo PWA',
+            detail:
+              'Exportación contable a Excel (Apache POI), PDF (OpenPDF), CSV y operación fluida.',
+          },
+        ],
+      },
     ],
   },
   services: {
-    title: 'Capacidades técnicas',
-    subtitle: 'Desarrollo end-to-end orientado a plataformas empresariales y productos web mantenibles.',
+    title: 'Soluciones',
+    subtitle:
+      'Cómo puedo aportar en tu negocio o equipo técnico, directo al problema que necesitas resolver.',
+    audience_label: 'Ideal para',
+    outcomes_label: 'Entregables',
+    cta_label: 'Consultar por esta solución',
     items: [
       {
-        title: 'APIs y Microservicios',
+        title: 'Plataformas ERP / POS a medida',
+        audience: 'Comercios e importadoras',
         description:
-          'Servicios REST en Java 21 y Spring Boot 3.5 con validación de dominio, JWT por roles y documentación OpenAPI.',
+          'Sistemas operativos para dejar atrás planillas frágiles: inventario por variantes, caja y control real.',
+        outcomes: [
+          'Stock multi-moneda y rotación en tiempo real',
+          'Seguridad por roles y flujo diario sin fricción',
+          'Exportación contable a Excel, PDF y CSV',
+        ],
+        inquirySubject: 'Consulta: Plataforma ERP / POS a medida',
       },
       {
-        title: 'Frontend Angular & Design Systems',
+        title: 'Frontend de Producto & Design Systems',
+        audience: 'Equipos y producto digital',
         description:
-          'SPAs y PWAs con Angular Signals, lazy loading, tokens OKLCH y componentes accesibles sin librerías pesadas.',
+          'Interfaces rápidas y accesibles con tokens OKLCH y Material 3 Expressive, sin librerías pesadas.',
+        outcomes: [
+          'Componentes reutilizables y sistema de tokens claro',
+          'Flujos reactivos con foco en accesibilidad WCAG',
+          'Base testeada y mantenible a largo plazo',
+        ],
+        inquirySubject: 'Consulta: Frontend de Producto & Design System',
       },
       {
-        title: 'Arquitectura Hexagonal y DDD',
+        title: 'APIs, Arquitectura & Refactoring',
+        audience: 'Equipos Full Stack y APIs',
         description:
-          'Separación de puertos, casos de uso transaccionales y adaptadores que aíslan la lógica de negocio.',
-      },
-      {
-        title: 'Modelado de Bases de Datos',
-        description:
-          'Esquemas relacionales en PostgreSQL y SQL Server, optimización de consultas, índices y migraciones.',
-      },
-      {
-        title: 'Docker y Despliegue Continuo',
-        description:
-          'Entornos reproducibles con Docker Compose, GitHub Actions y despliegue en Vercel, Render o VPS.',
-      },
-      {
-        title: 'Auditoría y Refactoring',
-        description:
-          'Revisión de arquitectura, eliminación de cuellos de botella y cobertura con JUnit 5, Mockito y Vitest.',
+          'Ordenamiento de backends complejos, separación limpia de dominio, pruebas unitarias y entornos en producción.',
+        outcomes: [
+          'Casos de uso desacoplados bajo Arquitectura Hexagonal',
+          'Suites unitarias en reglas críticas de negocio',
+          'Contenedores reproducibles listos para despliegue',
+        ],
+        inquirySubject: 'Consulta: APIs, Arquitectura y Refactoring',
       },
     ],
   },

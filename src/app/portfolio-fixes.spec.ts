@@ -235,8 +235,26 @@ describe('Portfolio Step 2 bug fixes', () => {
     const el = homeFixture.nativeElement as HTMLElement;
     expect(el.querySelector('app-code-snippet')).toBeTruthy();
     expect(el.querySelector('app-process-section')).toBeTruthy();
+    expect(el.querySelector('app-stack-section')).toBeTruthy();
     expect(el.textContent).toContain('Dominio y necesidad');
     expect(el.textContent).toContain('Importaciones DENRAF');
     expect(el.textContent).toContain('Suites Vitest');
+    expect(el.textContent).toContain('Backend & Persistencia');
+    expect(el.textContent).not.toContain('2 años');
+
+    const testingTab = el.querySelector<HTMLButtonElement>('#stack-tab-testing');
+    expect(testingTab).toBeTruthy();
+    testingTab?.click();
+    homeFixture.detectChanges();
+    expect(el.textContent).toContain('Vitest (47 suites)');
+
+    expect(el.querySelector('app-services-section')).toBeTruthy();
+    expect(el.textContent).toContain('Plataformas ERP / POS a medida');
+    const solutionBtn = el.querySelector<HTMLButtonElement>('app-services-section article button');
+    expect(solutionBtn).toBeTruthy();
+    solutionBtn?.click();
+    homeFixture.detectChanges();
+    const subjectInput = el.querySelector<HTMLInputElement>('#contact-form input#subject');
+    expect(subjectInput?.value).toBe('Consulta: Plataforma ERP / POS a medida');
   });
 });

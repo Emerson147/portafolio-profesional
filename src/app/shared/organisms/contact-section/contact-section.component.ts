@@ -1,5 +1,5 @@
-import { Component, inject, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, signal, computed, effect, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ContactService } from '../../../core/services/contact.service';
 import { TranslateService } from '../../../core/services/translate.service';
@@ -254,9 +254,22 @@ interface ContactLink {
   ],
 })
 export class ContactSectionComponent {
+  private platformId = inject(PLATFORM_ID);
   private fb = inject(FormBuilder);
   private contactSvc = inject(ContactService);
   i18n = inject(TranslateService);
+
+  constructor() {
+    effect(() => {
+      const draft = this.contactSvc.subjectDraft?.();
+      if (!draft) return;
+      this.submitStatus.set('idle');
+      this.contactForm.patchValue({ subject: draft.text });
+      if (isPlatformBrowser(this.platformId)) {
+        document.getElementById('name')?.focus({ preventScroll: true });
+      }
+    });
+  }
 
   contactLinks = computed<ContactLink[]>(() => {
     const t = this.i18n.t().contact;

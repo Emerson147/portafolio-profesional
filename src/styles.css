@@ -333,7 +333,7 @@ body {
       --_m3-expand: 2px;
     }
 
-    .m3-btn-group-item:not([aria-pressed='true']):hover:not(:disabled):not(:active) {
+    .m3-btn-group-item:not([aria-pressed='true']):not([aria-selected='true']):hover:not(:disabled):not(:active) {
       border-radius: var(--md-sys-shape-corner-medium, 12px);
       color: var(--md-sys-color-on-surface);
       background-color: var(--md-sys-color-surface-container-high);
