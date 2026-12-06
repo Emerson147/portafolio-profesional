@@ -112,12 +112,12 @@
 
   /* --- 1.7 Tonal Palette: Neutral Variant (Outlines & Surface Variants) --- */
   --md-ref-palette-neutral-variant0: oklch(0% 0 0);
-  --md-ref-palette-neutral-variant10: oklch(18% 0.008 150);
-  --md-ref-palette-neutral-variant20: oklch(24% 0.009 150);
+  --md-ref-palette-neutral-variant10: oklch(18% 0.008 var(--seed-hue));
+  --md-ref-palette-neutral-variant20: oklch(24% 0.009 var(--seed-hue));
   --md-ref-palette-neutral-variant30: oklch(28% 0.009 var(--seed-hue));
-  --md-ref-palette-neutral-variant40: oklch(41% 0.008 150);
+  --md-ref-palette-neutral-variant40: oklch(41% 0.008 var(--seed-hue));
   --md-ref-palette-neutral-variant50: oklch(55% 0.009 var(--seed-hue));
-  --md-ref-palette-neutral-variant60: oklch(58% 0.008 150);
+  --md-ref-palette-neutral-variant60: oklch(58% 0.008 var(--seed-hue));
   --md-ref-palette-neutral-variant70: oklch(73% 0.008 85);
   --md-ref-palette-neutral-variant80: oklch(85% 0.006 85);
   --md-ref-palette-neutral-variant90: oklch(91% 0.006 85);

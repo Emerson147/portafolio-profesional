@@ -11,8 +11,11 @@ import { BLOG_POSTS } from './core/data/blog.data';
 import { PROJECTS } from './core/data/projects.data';
 import { BlogService } from './core/services/blog.service';
 import { ContactService } from './core/services/contact.service';
+import { GsapService } from './core/services/gsap.service';
+import { ThemeService } from './core/services/theme.service';
 import { TranslateService } from './core/services/translate.service';
 import { BlogDetailPageComponent } from './pages/blog/blog-detail-page.component';
+import { BlogListPageComponent } from './pages/blog/blog-list-page.component';
 import { HomePageComponent } from './pages/home/home-page.component';
 import { ContactSectionComponent } from './shared/organisms/contact-section/contact-section.component';
 import { ProjectsSectionComponent } from './shared/organisms/projects-section/projects-section.component';
@@ -118,6 +121,19 @@ describe('Portfolio Step 2 bug fixes', () => {
     expect(document.documentElement.lang).toBe('en');
   });
 
+  it('ThemeService should restore persisted Zen palette hue on initialization', async () => {
+    localStorage.setItem('zen-theme', 'dark');
+    localStorage.setItem('zen-palette', 'plum');
+    await TestBed.configureTestingModule({}).compileComponents();
+    const theme = TestBed.inject(ThemeService);
+
+    expect(theme.isDark()).toBe(true);
+    expect(theme.paletteId()).toBe('plum');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(document.documentElement.style.getPropertyValue('--seed-hue')).toBe('315');
+    expect(document.documentElement.dataset['zenPalette']).toBe('plum');
+  });
+
   it('BlogDetailPageComponent should clear post and show 404 when navigating to unknown slug', async () => {
     localStorage.setItem('zen-lang', 'es');
     const paramMap$ = new BehaviorSubject(
@@ -137,13 +153,36 @@ describe('Portfolio Step 2 bug fixes', () => {
 
     expect(fixture.componentInstance.post()?.slug).toBe('angular-signals-reactive-state');
     expect(fixture.componentInstance.notFound()).toBe(false);
+    expect(fixture.componentInstance.tocItems().length).toBeGreaterThan(0);
 
     paramMap$.next(convertToParamMap({ slug: 'non-existent-slug' }));
     fixture.detectChanges();
 
     expect(fixture.componentInstance.post()).toBeNull();
     expect(fixture.componentInstance.notFound()).toBe(true);
+    expect(fixture.componentInstance.tocItems().length).toBe(0);
     expect(fixture.nativeElement.textContent).toContain('no encontrado');
+  });
+
+  it('BlogListPageComponent should expose 4 curated topic filters and filter articles cleanly', async () => {
+    localStorage.setItem('zen-lang', 'es');
+    await TestBed.configureTestingModule({
+      imports: [BlogListPageComponent],
+      providers: [provideRouter([])],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(BlogListPageComponent);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const topicBtns = el.querySelectorAll('.m3-btn-group-item');
+    expect(topicBtns.length).toBe(4);
+    expect(el.querySelectorAll('.blog-card').length).toBe(BLOG_POSTS.length);
+
+    fixture.componentInstance.setActiveTopic('Angular');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.filteredPosts().length).toBe(2);
+    expect(el.textContent).toContain('Angular Signals');
   });
 
   it('ContactSectionComponent should enter error state and render alert when sendMessage emits false', async () => {
@@ -161,6 +200,22 @@ describe('Portfolio Step 2 bug fixes', () => {
     fixture.detectChanges();
 
     const comp = fixture.componentInstance;
+
+    // Validation stays deferred when untouched, then flags after invalid submit
+    comp.contactForm.get('name')?.markAsTouched();
+    fixture.detectChanges();
+    expect(comp.isFieldInvalid('name')).toBe(false);
+
+    comp.onSubmit();
+    fixture.detectChanges();
+    expect(comp.isFieldInvalid('name')).toBe(true);
+    const nameInput = (fixture.nativeElement as HTMLElement).querySelector('input#name');
+    expect(nameInput?.getAttribute('aria-invalid')).toBe('true');
+
+    await comp.copyEmail();
+    fixture.detectChanges();
+    expect(comp.emailCopied()).toBe(true);
+
     comp.contactForm.setValue({
       name: 'Emerson',
       email: 'emerson@example.com',
@@ -229,6 +284,40 @@ describe('Portfolio Step 2 bug fixes', () => {
     topbarFixture.detectChanges();
     expect(topbarFixture.nativeElement.textContent).toContain('Migatte.Dev');
     expect(topbarFixture.nativeElement.textContent).toContain('Metodología');
+
+    // Floating capsule scroll transform, scroll-spy active pill, and Zen palette switcher
+    const topbarComp = topbarFixture.componentInstance;
+    const topbarEl = topbarFixture.nativeElement as HTMLElement;
+    topbarComp.isScrolled.set(true);
+    topbarComp.activeFragment.set('projects');
+    topbarFixture.detectChanges();
+
+    expect(topbarEl.querySelector('.topbar-capsule--floating')).toBeTruthy();
+    expect(topbarEl.querySelector('a[aria-current="location"]')?.textContent).toContain('Proyectos');
+
+    // Anchor clicks use pure GSAP smooth scroll without triggering competing RouterLink anchor jumps
+    const gsap = TestBed.inject(GsapService);
+    const scrollSpy = vi.spyOn(gsap, 'scrollTo');
+    const contactLink = topbarEl.querySelector<HTMLAnchorElement>('a[href="/#contact-form"]');
+    expect(contactLink).toBeTruthy();
+    contactLink?.click();
+    topbarFixture.detectChanges();
+    expect(topbarComp.activeFragment()).toBe('contact-form');
+    expect(scrollSpy).toHaveBeenCalledWith(
+      '#contact-form',
+      expect.objectContaining({ offset: 88 }),
+    );
+    scrollSpy.mockRestore();
+
+    const paletteButtons = topbarEl.querySelectorAll('#zen-palette-popover button');
+    expect(paletteButtons.length).toBe(4);
+    (paletteButtons[1] as HTMLButtonElement).click();
+    topbarFixture.detectChanges();
+
+    const theme = TestBed.inject(ThemeService);
+    expect(theme.paletteId()).toBe('indigo');
+    expect(document.documentElement.style.getPropertyValue('--seed-hue')).toBe('245');
+    expect(localStorage.getItem('zen-palette')).toBe('indigo');
 
     const homeFixture = TestBed.createComponent(HomePageComponent);
     homeFixture.detectChanges();

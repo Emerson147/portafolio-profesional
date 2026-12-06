@@ -6,7 +6,7 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <!-- Prevent dark-mode FOUC before Angular hydration -->
+    <!-- Prevent dark-mode and Zen palette FOUC before Angular hydration -->
     <script>
       (function () {
         try {
@@ -14,6 +14,20 @@
           var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
           if (stored === 'dark' || (!stored && prefersDark)) {
             document.documentElement.classList.add('dark');
+          }
+
+          var palettes = {
+            jade: [158, 0.12],
+            indigo: [245, 0.12],
+            amber: [58, 0.115],
+            plum: [315, 0.115],
+          };
+          var paletteId = localStorage.getItem('zen-palette');
+          var palette = paletteId && palettes[paletteId];
+          if (palette) {
+            document.documentElement.style.setProperty('--seed-hue', String(palette[0]));
+            document.documentElement.style.setProperty('--seed-chroma', String(palette[1]));
+            document.documentElement.dataset['zenPalette'] = paletteId;
           }
         } catch (e) {}
       })();

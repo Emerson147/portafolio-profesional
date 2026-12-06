@@ -1,69 +1,103 @@
-import { Component, signal, inject, PLATFORM_ID, OnDestroy } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnDestroy,
+  PLATFORM_ID,
+  ViewChild,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { LogoComponent } from '../../atoms/logo/logo.component';
 import { IconComponent } from '../../atoms/icon/icon.component';
 import { NAVIGATION, NavItem } from '../../../core/data/navigation.data';
 import { GsapService } from '../../../core/services/gsap.service';
-import { ThemeService } from '../../../core/services/theme.service';
+import { ThemeService, ZenPaletteId } from '../../../core/services/theme.service';
 import { TranslateService } from '../../../core/services/translate.service';
+
+const HOME_ANCHORS = ['about', 'process', 'projects', 'contact-form'] as const;
+type HomeAnchor = (typeof HOME_ANCHORS)[number];
 
 @Component({
   selector: 'app-topbar',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, LogoComponent, IconComponent],
+  imports: [CommonModule, RouterLink, LogoComponent, IconComponent],
   template: `
     <a href="#main-content" class="skip-link">
       {{ i18n.t().nav.skip_to_content }}
     </a>
 
-    <header
-      class="w-full transition-colors duration-200 border-b"
-      [class.bg-surface/90]="isScrolled() || mobileOpen()"
-      [class.backdrop-blur-md]="isScrolled() || mobileOpen()"
-      [class.border-outline-sub/70]="isScrolled() || mobileOpen()"
-      [class.bg-transparent]="!isScrolled() && !mobileOpen()"
-      [class.border-transparent]="!isScrolled() && !mobileOpen()"
-    >
-      <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
-        <app-logo />
+    <header class="w-full h-[4.25rem] px-4 sm:px-6 flex items-center justify-center pointer-events-none">
+      <div
+        class="topbar-capsule pointer-events-auto relative w-full mx-auto flex items-center justify-between gap-3 sm:gap-5 rounded-m3-full border"
+        [class.topbar-capsule--floating]="isScrolled() || mobileOpen()"
+      >
+        <div class="shrink-0 flex items-center">
+          <app-logo />
+        </div>
 
-        <!-- Desktop navigation (clean single-line architectural bar) -->
-        <nav
-          [attr.aria-label]="i18n.t().nav.main_aria"
-          class="hidden md:flex items-center gap-6"
-        >
-          @for (item of navigation; track item.labelKey) {
-            @if (item.type === 'route') {
-              <a
-                [routerLink]="item.href"
-                routerLinkActive="nav-link-active text-main font-semibold"
-                ariaCurrentWhenActive="page"
-                class="nav-link focus-ring-m3 relative inline-flex items-center py-2 px-1 text-sm font-medium text-muted hover:text-main transition-colors duration-200 whitespace-nowrap"
-              >
-                {{ i18n.t().nav[item.labelKey] }}
-              </a>
-            } @else {
-              <a
-                [routerLink]="['/']"
-                [fragment]="item.fragment"
-                (click)="onAnchorClick($event, item)"
-                class="nav-link focus-ring-m3 relative inline-flex items-center py-2 px-1 text-sm font-medium text-muted hover:text-main transition-colors duration-200 whitespace-nowrap"
-              >
-                {{ i18n.t().nav[item.labelKey] }}
-              </a>
+        <!-- Single semantic <nav> landmark: inline M3 pills on md+, floating capsule sheet on mobile -->
+        <nav [attr.aria-label]="i18n.t().nav.main_aria" class="flex items-center">
+          <ul
+            id="primary-nav-list"
+            class="md:flex md:flex-row md:items-center md:gap-1"
+            [class.hidden]="!mobileOpen()"
+            [class.flex]="mobileOpen()"
+            [class.flex-col]="mobileOpen()"
+            [class.gap-1]="mobileOpen()"
+            [class.mobile-nav-sheet]="mobileOpen()"
+          >
+            @for (item of navigation; track item.labelKey) {
+              @let active = isItemActive(item);
+              @let label = i18n.t().nav[item.labelKey];
+              <li class="shrink-0">
+                @if (item.type === 'route') {
+                  <a
+                    [routerLink]="item.href"
+                    (click)="closeMobile()"
+                    [attr.aria-current]="active ? 'page' : null"
+                    [class]="navPillClass(active)"
+                  >
+                    <ng-container *ngTemplateOutlet="navLabel; context: { label, active }" />
+                  </a>
+                } @else {
+                  <a
+                    [href]="'/#' + item.fragment"
+                    (click)="onAnchorClick($event, item)"
+                    [attr.aria-current]="active ? 'location' : null"
+                    [class]="navPillClass(active)"
+                  >
+                    <ng-container *ngTemplateOutlet="navLabel; context: { label, active }" />
+                  </a>
+                }
+              </li>
             }
-          }
+          </ul>
+
+          <ng-template #navLabel let-label="label" let-active="active">
+            <span class="inline-flex items-center gap-1.5">
+              @if (active) {
+                <span
+                  class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"
+                  aria-hidden="true"
+                ></span>
+              }
+              <span>{{ label }}</span>
+            </span>
+          </ng-template>
         </nav>
 
-        <!-- Utility controls -->
-        <div class="flex items-center gap-1">
-          <span class="hidden md:block h-4 w-px bg-outline-sub/80 mr-2" aria-hidden="true"></span>
+        <!-- Utility controls: language, Zen OKLCH pigment selector, dark/light toggle, mobile menu -->
+        <div class="shrink-0 flex items-center gap-1">
+          <span class="hidden md:block h-4 w-px bg-outline-sub/80 mr-1.5" aria-hidden="true"></span>
 
           <button
             type="button"
             (click)="i18n.toggle()"
-            class="state-layer focus-ring-m3 min-h-10 min-w-10 px-2.5 rounded-m3-full font-mono text-[13px] font-medium text-muted hover:text-main hover:bg-surface-box/70 transition-colors duration-200 cursor-pointer"
+            class="state-layer focus-ring-m3 min-h-10 min-w-10 px-2.5 rounded-m3-full font-mono text-[13px] font-medium text-muted hover:text-main hover:bg-surface-box transition-[background-color,color,transform] duration-200 active:scale-[0.96] cursor-pointer"
             [attr.aria-label]="
               i18n.lang() === 'es' ? 'EN — Switch to English' : 'ES — Cambiar a Español'
             "
@@ -71,10 +105,81 @@ import { TranslateService } from '../../../core/services/translate.service';
             {{ i18n.lang() === 'es' ? 'EN' : 'ES' }}
           </button>
 
+          <!-- Zen pigment selector (Popover API with CSS Anchor Positioning + viewport fallback) -->
+          <div class="relative flex items-center">
+            <button
+              #paletteTrigger
+              type="button"
+              id="zen-palette-trigger"
+              [attr.popovertarget]="supportsPopover ? 'zen-palette-popover' : null"
+              (click)="onPaletteTriggerClick()"
+              class="state-layer focus-ring-m3 relative min-h-10 min-w-10 rounded-m3-full flex items-center justify-center transition-[background-color,color,transform] duration-200 active:scale-[0.96] cursor-pointer"
+              [class.bg-primary-box]="paletteOpen()"
+              [class.text-on-primary-box]="paletteOpen()"
+              [class.text-muted]="!paletteOpen()"
+              [class.hover:text-main]="!paletteOpen()"
+              [class.hover:bg-surface-box]="!paletteOpen()"
+              [attr.aria-expanded]="paletteOpen()"
+              aria-controls="zen-palette-popover"
+              [attr.aria-label]="i18n.t().nav.palette_label"
+            >
+              <app-icon name="palette" [size]="18" />
+              <span
+                class="zen-palette-dot absolute bottom-1 right-1 w-2 h-2 rounded-full"
+                [style.background-color]="activeSwatch()"
+                aria-hidden="true"
+              ></span>
+            </button>
+
+            <div
+              #palettePanel
+              id="zen-palette-popover"
+              [attr.popover]="supportsPopover ? 'auto' : null"
+              [hidden]="!supportsPopover && !paletteOpen()"
+              (toggle)="onPopoverToggle($event)"
+              role="group"
+              [attr.aria-label]="i18n.t().nav.palette_label"
+              class="zen-palette-panel p-2.5 rounded-m3-xl border border-outline-sub shadow-m3-level3"
+            >
+              <p class="px-2 pb-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                {{ i18n.t().nav.palette_title }}
+              </p>
+              <div class="grid grid-cols-2 gap-1.5 min-w-[216px]">
+                @for (palette of theme.palettes; track palette.id) {
+                  @let selected = theme.paletteId() === palette.id;
+                  <button
+                    type="button"
+                    (click)="selectPalette(palette.id, $event)"
+                    [attr.aria-pressed]="selected"
+                    class="focus-ring-m3 flex items-center justify-between gap-2 px-2.5 py-2 rounded-m3-md text-xs transition-[background-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer text-left"
+                    [class.bg-primary-box]="selected"
+                    [class.text-on-primary-box]="selected"
+                    [class.font-semibold]="selected"
+                    [class.font-medium]="!selected"
+                    [class.text-main]="!selected"
+                    [class.hover:bg-surface-high]="!selected"
+                  >
+                    <span class="flex items-center gap-2 min-w-0">
+                      <span
+                        class="w-3.5 h-3.5 rounded-full shrink-0 border border-outline/40"
+                        [style.background-color]="palette.swatch"
+                        aria-hidden="true"
+                      ></span>
+                      <span class="truncate">{{ i18n.t().nav.palettes[palette.id] }}</span>
+                    </span>
+                    @if (selected) {
+                      <app-icon name="check" [size]="14" class="text-primary shrink-0" />
+                    }
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+
           <button
             type="button"
             (click)="theme.toggle($event)"
-            class="state-layer focus-ring-m3 min-h-10 min-w-10 rounded-m3-full flex items-center justify-center text-muted hover:text-main hover:bg-surface-box/70 transition-colors duration-200 cursor-pointer"
+            class="state-layer focus-ring-m3 min-h-10 min-w-10 rounded-m3-full flex items-center justify-center text-muted hover:text-main hover:bg-surface-box transition-[background-color,color,transform] duration-200 active:scale-[0.96] cursor-pointer"
             [attr.aria-label]="
               theme.isDark() ? i18n.t().nav.theme_to_light : i18n.t().nav.theme_to_dark
             "
@@ -85,9 +190,9 @@ import { TranslateService } from '../../../core/services/translate.service';
           <button
             type="button"
             (click)="toggleMobile()"
-            class="md:hidden state-layer focus-ring-m3 min-h-10 min-w-10 rounded-m3-full flex items-center justify-center text-muted hover:text-main hover:bg-surface-box/70 transition-colors duration-200 cursor-pointer"
+            class="md:hidden state-layer focus-ring-m3 min-h-10 min-w-10 rounded-m3-full flex items-center justify-center text-muted hover:text-main hover:bg-surface-box transition-[background-color,color,transform] duration-200 active:scale-[0.96] cursor-pointer"
             [attr.aria-expanded]="mobileOpen()"
-            aria-controls="mobile-nav-menu"
+            aria-controls="primary-nav-list"
             [attr.aria-label]="
               mobileOpen() ? i18n.t().nav.menu_close : i18n.t().nav.menu_open
             "
@@ -96,38 +201,6 @@ import { TranslateService } from '../../../core/services/translate.service';
           </button>
         </div>
       </div>
-
-      <!-- Mobile menu -->
-      @if (mobileOpen()) {
-        <nav
-          id="mobile-nav-menu"
-          [attr.aria-label]="i18n.t().nav.main_aria"
-          class="md:hidden border-t border-outline-sub bg-surface px-6 py-4 flex flex-col gap-1"
-        >
-          @for (item of navigation; track item.labelKey) {
-            @if (item.type === 'route') {
-              <a
-                [routerLink]="item.href"
-                routerLinkActive="text-primary font-semibold"
-                ariaCurrentWhenActive="page"
-                (click)="closeMobile()"
-                class="state-layer focus-ring-m3 flex items-center justify-between min-h-11 px-3 rounded-m3-md text-body-md-emphasized text-main"
-              >
-                <span>{{ i18n.t().nav[item.labelKey] }}</span>
-              </a>
-            } @else {
-              <a
-                [routerLink]="['/']"
-                [fragment]="item.fragment"
-                (click)="onAnchorClick($event, item); closeMobile()"
-                class="state-layer focus-ring-m3 flex items-center justify-between min-h-11 px-3 rounded-m3-md text-body-md-emphasized text-main"
-              >
-                <span>{{ i18n.t().nav[item.labelKey] }}</span>
-              </a>
-            }
-          }
-        </nav>
-      }
     </header>
   `,
   styles: [
@@ -139,15 +212,139 @@ import { TranslateService } from '../../../core/services/translate.service';
         z-index: 40;
       }
 
-      .nav-link-active::after,
-      .nav-link[aria-current='page']::after {
-        content: '';
+      /* M3 Expressive Floating Capsule morphing inside constant-height header wrapper */
+      .topbar-capsule {
+        max-width: 72rem;
+        padding: 0.45rem 0.25rem;
+        background-color: transparent;
+        border-color: transparent;
+        box-shadow: none;
+        transform: translateY(0);
+        transition:
+          max-width 340ms var(--md-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1)),
+          transform 340ms var(--md-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1)),
+          padding 280ms var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+          background-color 240ms var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+          border-color 240ms var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+          box-shadow 280ms var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+      }
+
+      .topbar-capsule--floating {
+        max-width: 54rem;
+        padding: 0.375rem 0.875rem;
+        transform: translateY(0.375rem);
+        background-color: color-mix(in oklab, var(--md-sys-color-surface-container-lowest) 93%, transparent);
+        backdrop-filter: blur(24px) saturate(1.15);
+        -webkit-backdrop-filter: blur(24px) saturate(1.15);
+        border-color: color-mix(in oklab, var(--md-sys-color-outline-variant) 90%, transparent);
+        box-shadow: var(--md-sys-elevation-level2);
+      }
+
+      :host-context(.dark) .topbar-capsule--floating {
+        background-color: color-mix(in oklab, var(--md-sys-color-surface-container-high) 92%, transparent);
+      }
+
+      @media (min-width: 640px) {
+        .topbar-capsule--floating {
+          padding-inline: 1.25rem;
+        }
+      }
+
+      .zen-palette-dot {
+        box-shadow: 0 0 0 2px var(--md-sys-color-surface);
+      }
+
+      .zen-palette-panel {
+        z-index: 60;
+        background-color: color-mix(in oklab, var(--md-sys-color-surface-container-low) 95%, transparent);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+      }
+
+      :host-context(.dark) .zen-palette-panel {
+        background-color: color-mix(in oklab, var(--md-sys-color-surface-container) 95%, transparent);
+      }
+
+      /* Floating mobile menu card below the capsule */
+      @media (max-width: 767px) {
+        .mobile-nav-sheet {
+          position: absolute;
+          inset-inline: 0;
+          inset-block-start: calc(100% + 0.5rem);
+          padding: 0.75rem;
+          border-radius: var(--md-sys-shape-corner-extra-large, 28px);
+          background-color: color-mix(in oklab, var(--md-sys-color-surface-container-low) 95%, transparent);
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+          border: 1px solid var(--md-sys-color-outline-variant);
+          box-shadow: var(--md-sys-elevation-level3);
+        }
+
+        :host-context(.dark) .mobile-nav-sheet {
+          background-color: color-mix(in oklab, var(--md-sys-color-surface-container) 95%, transparent);
+        }
+      }
+
+      /* Palette popover positioning with CSS Anchor Positioning + viewport fallback */
+      .zen-palette-panel:not([popover]) {
         position: absolute;
-        inset-inline: 0.25rem;
-        inset-block-end: 0.25rem;
-        height: 2px;
-        border-radius: 9999px;
-        background-color: var(--md-sys-color-primary);
+        inset-block-start: calc(100% + 0.5rem);
+        inset-inline-end: 0;
+      }
+
+      @supports (position-area: block-end) {
+        .zen-palette-panel[popover] {
+          inset: auto;
+          margin: 0;
+          margin-block-start: 0.5rem;
+          position-area: block-end span-inline-start;
+          position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+        }
+      }
+
+      @supports not (position-area: block-end) {
+        .zen-palette-panel[popover] {
+          position: fixed;
+          inset: auto;
+          margin: 0;
+        }
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .zen-palette-panel[popover] {
+          transform-origin: top right;
+          transition:
+            opacity 150ms cubic-bezier(0.2, 0, 0, 1),
+            transform 220ms cubic-bezier(0.05, 0.7, 0.1, 1),
+            display 150ms,
+            overlay 150ms;
+          transition-behavior: allow-discrete;
+        }
+
+        .zen-palette-panel[popover]:not(:is(:popover-open, .\\:popover-open)) {
+          opacity: 0;
+          transform: scale(0.94) translateY(-4px);
+        }
+
+        @starting-style {
+          .zen-palette-panel[popover]:is(:popover-open, .\\:popover-open) {
+            opacity: 0;
+            transform: scale(0.94) translateY(-4px);
+          }
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .topbar-capsule {
+          transition: none;
+        }
+      }
+
+      @media (forced-colors: active) {
+        .nav-pill[aria-current='page'],
+        .nav-pill[aria-current='location'] {
+          border: 2px solid Highlight;
+        }
       }
     `,
   ],
@@ -156,6 +353,9 @@ export class TopbarComponent implements OnDestroy {
   navigation = NAVIGATION;
   isScrolled = signal(false);
   mobileOpen = signal(false);
+  paletteOpen = signal(false);
+  activeRoute = signal<string>('/');
+  activeFragment = signal<HomeAnchor | null>(null);
 
   theme = inject(ThemeService);
   i18n = inject(TranslateService);
@@ -163,21 +363,86 @@ export class TopbarComponent implements OnDestroy {
   private router = inject(Router);
   private platformId = inject(PLATFORM_ID);
 
+  @ViewChild('paletteTrigger') private paletteTriggerRef?: ElementRef<HTMLButtonElement>;
+  @ViewChild('palettePanel') private palettePanelRef?: ElementRef<HTMLElement>;
+
+  readonly supportsPopover =
+    typeof HTMLElement !== 'undefined' && 'popover' in HTMLElement.prototype;
+
+  readonly activeSwatch = computed(() => {
+    const id = this.theme.paletteId();
+    return this.theme.palettes.find((p) => p.id === id)?.swatch ?? this.theme.palettes[0].swatch;
+  });
+
+  private routerSub?: Subscription;
+  private rafPending = false;
+  private clickLockUntil = 0;
+
   private onScrollHandler = () => {
-    this.isScrolled.set(window.scrollY > 12);
+    this.isScrolled.set(window.scrollY > 16);
+    if (this.rafPending) return;
+    this.rafPending = true;
+    requestAnimationFrame(() => {
+      this.rafPending = false;
+      this.updateActiveSection();
+    });
+  };
+
+  private onKeydownHandler = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape') return;
+    if (this.mobileOpen()) {
+      this.closeMobile();
+    }
+    if (!this.supportsPopover && this.paletteOpen()) {
+      this.paletteOpen.set(false);
+    }
+  };
+
+  private onPointerDownHandler = (event: PointerEvent) => {
+    if (this.supportsPopover || !this.paletteOpen()) return;
+    const target = event.target as Node | null;
+    const triggerEl = this.paletteTriggerRef?.nativeElement;
+    const panelEl = this.palettePanelRef?.nativeElement;
+    if (target && !triggerEl?.contains(target) && !panelEl?.contains(target)) {
+      this.paletteOpen.set(false);
+    }
   };
 
   constructor() {
+    this.syncRouteState(this.router.url);
+
+    this.routerSub = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationEnd) {
+        this.syncRouteState(event.urlAfterRedirects);
+        if (isPlatformBrowser(this.platformId)) {
+          setTimeout(() => this.updateActiveSection(), 60);
+        }
+      }
+    });
+
     if (isPlatformBrowser(this.platformId)) {
-      this.onScrollHandler();
+      this.isScrolled.set(window.scrollY > 16);
+      this.updateActiveSection();
       window.addEventListener('scroll', this.onScrollHandler, { passive: true });
+      document.addEventListener('keydown', this.onKeydownHandler);
+      document.addEventListener('pointerdown', this.onPointerDownHandler);
     }
   }
 
   ngOnDestroy() {
+    this.routerSub?.unsubscribe();
     if (isPlatformBrowser(this.platformId)) {
       window.removeEventListener('scroll', this.onScrollHandler);
+      document.removeEventListener('keydown', this.onKeydownHandler);
+      document.removeEventListener('pointerdown', this.onPointerDownHandler);
     }
+  }
+
+  isItemActive(item: NavItem): boolean {
+    if (item.type === 'route') {
+      return this.activeRoute().startsWith(item.href);
+    }
+    return !this.activeRoute().startsWith('/blog') && this.activeFragment() === item.fragment;
   }
 
   toggleMobile() {
@@ -188,12 +453,137 @@ export class TopbarComponent implements OnDestroy {
     this.mobileOpen.set(false);
   }
 
-  onAnchorClick(event: Event, item: NavItem) {
-    if (!item.fragment) return;
-    const isHome = this.router.url === '/' || this.router.url.startsWith('/#');
-    if (isHome) {
-      event.preventDefault();
-      this.gsap.scrollTo(`#${item.fragment}`, 80);
+  onPaletteTriggerClick() {
+    // Native popovertarget toggles the top-layer panel automatically
+    if (this.supportsPopover) return;
+    this.paletteOpen.update((v) => !v);
+  }
+
+  onPopoverToggle(event: Event) {
+    const toggleEvent = event as Event & { newState?: string };
+    const isOpen = toggleEvent.newState === 'open';
+    this.paletteOpen.set(isOpen);
+    if (isOpen) {
+      this.positionFallbackPopover();
     }
+  }
+
+  selectPalette(id: ZenPaletteId, event: MouseEvent) {
+    this.theme.setPalette(id, event);
+  }
+
+  navPillClass(active: boolean): string {
+    const base =
+      'nav-pill focus-ring-m3 relative inline-flex items-center justify-between md:justify-center gap-2 w-full md:w-auto px-3.5 py-2.5 md:py-1.5 rounded-m3-full text-sm transition-[background-color,color,transform] duration-200 active:scale-[0.97] whitespace-nowrap no-underline';
+    return active
+      ? `${base} bg-primary-box text-on-primary-box font-semibold`
+      : `${base} text-muted hover:text-main hover:bg-surface-box font-medium`;
+  }
+
+  onAnchorClick(event: Event, item: NavItem) {
+    this.closeMobile();
+    if (!item.fragment) return;
+    event.preventDefault();
+
+    const fragment = item.fragment as HomeAnchor;
+    this.activeFragment.set(fragment);
+    this.clickLockUntil = Date.now() + 950;
+
+    const currentPath = (this.router.url.split('#')[0] || '/').split('?')[0];
+    const isHome = currentPath === '/' || currentPath === '';
+    if (isHome) {
+      try {
+        history.replaceState(null, '', `/#${fragment}`);
+      } catch {
+        // Ignore restricted history state contexts
+      }
+      this.gsap.scrollTo(`#${fragment}`, {
+        offset: 88,
+        onComplete: () => {
+          this.clickLockUntil = 0;
+          this.updateActiveSection();
+        },
+        onInterrupt: () => {
+          this.clickLockUntil = 0;
+          this.updateActiveSection();
+        },
+      });
+    } else {
+      this.router.navigate(['/'], { fragment });
+    }
+  }
+
+  private positionFallbackPopover() {
+    if (!isPlatformBrowser(this.platformId)) return;
+    if (typeof CSS !== 'undefined' && CSS.supports?.('position-area', 'block-end')) return;
+
+    const trigger = this.paletteTriggerRef?.nativeElement;
+    const panel = this.palettePanelRef?.nativeElement;
+    if (!trigger || !panel) return;
+
+    const triggerRect = trigger.getBoundingClientRect();
+    const panelRect = panel.getBoundingClientRect();
+    const panelWidth = panelRect.width || 236;
+    const panelHeight = panelRect.height || 140;
+
+    const fitsBelow = triggerRect.bottom + 8 + panelHeight <= window.innerHeight - 12;
+    const top = fitsBelow
+      ? triggerRect.bottom + 8
+      : Math.max(12, triggerRect.top - panelHeight - 8);
+    const left = Math.min(
+      Math.max(12, triggerRect.right - panelWidth),
+      window.innerWidth - panelWidth - 12,
+    );
+
+    panel.style.top = `${Math.round(top)}px`;
+    panel.style.left = `${Math.round(left)}px`;
+  }
+
+  private syncRouteState(rawUrl: string) {
+    const [path, fragment] = rawUrl.split('#');
+    this.activeRoute.set(path || '/');
+    if ((path || '/').startsWith('/blog')) {
+      this.activeFragment.set(null);
+      return;
+    }
+    if (fragment && (HOME_ANCHORS as readonly string[]).includes(fragment)) {
+      this.activeFragment.set(fragment as HomeAnchor);
+      this.clickLockUntil = Date.now() + 950;
+    }
+  }
+
+  private updateActiveSection() {
+    if (!isPlatformBrowser(this.platformId)) return;
+    if (this.activeRoute().startsWith('/blog')) return;
+    if (Date.now() < this.clickLockUntil) return;
+
+    // Clear active section highlight at the top of the Hero so navigation starts neutral
+    if (window.scrollY < 80) {
+      this.activeFragment.set(null);
+      return;
+    }
+
+    // Highlight Contacto immediately near page bottom
+    const docEl = document.documentElement;
+    if (docEl.scrollHeight > 0 && window.scrollY + window.innerHeight >= docEl.scrollHeight - 48) {
+      if (document.getElementById('contact-form')) {
+        this.activeFragment.set('contact-form');
+        return;
+      }
+    }
+
+    // Account for py-16/md:py-24 section padding so visible headings trigger the active pill
+    const activationLine = Math.min(420, Math.max(260, Math.round(window.innerHeight * 0.42)));
+    for (let i = HOME_ANCHORS.length - 1; i >= 0; i--) {
+      const id = HOME_ANCHORS[i];
+      const section = document.getElementById(id);
+      if (!section) continue;
+      if (section.getBoundingClientRect().top <= activationLine) {
+        this.activeFragment.set(id);
+        return;
+      }
+    }
+
+    this.activeFragment.set(null);
   }
 }

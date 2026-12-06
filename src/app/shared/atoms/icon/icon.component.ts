@@ -51,6 +51,10 @@ const MATERIAL_SYMBOLS = {
   science: 'science',
   hub: 'hub',
   auto_awesome: 'auto_awesome',
+  content_copy: 'content_copy',
+  spa: 'spa',
+  park: 'park',
+  toc: 'toc',
 } as const;
 
 export type MaterialIconName = IconName | keyof typeof MATERIAL_SYMBOLS;
