@@ -29,6 +29,7 @@ export const es = {
     cta_contact: 'Hablemos',
   },
   about: {
+    kicker: 'Perfil',
     title: 'Sobre mí',
     name: 'Emerson Quijada Rafael',
     subtitle: 'Full Stack Developer · Técnico Titulado en Computación',
@@ -56,6 +57,7 @@ export const es = {
     frontend_label: 'Frontend',
   },
   process: {
+    kicker: 'Proceso',
     title: 'Metodología',
     subtitle: 'Cuatro etapas claras desde el análisis del dominio hasta el despliegue estable.',
     steps: [
@@ -90,6 +92,7 @@ export const es = {
     ],
   },
   stack: {
+    kicker: 'Capacidades',
     title: 'Stack tecnológico',
     subtitle:
       'Herramientas elegidas por lo que resuelven en producción: consistencia transaccional, claridad de dominio y UI mantenible.',
@@ -189,6 +192,7 @@ export const es = {
     ],
   },
   services: {
+    kicker: 'Servicios',
     title: 'Soluciones',
     subtitle:
       'Cómo puedo aportar en tu negocio o equipo técnico, directo al problema que necesitas resolver.',
@@ -235,6 +239,7 @@ export const es = {
     ],
   },
   projects: {
+    kicker: 'Portafolio',
     title: 'Proyectos destacados',
     subtitle:
       'Sistemas reales y laboratorios de ingeniería con arquitectura documentada, métricas concretas y acceso a detalle técnico.',
@@ -271,6 +276,7 @@ export const es = {
     >,
   },
   contact: {
+    kicker: 'Contacto',
     title: 'Iniciemos un proyecto',
     subtitle:
       'Disponible para roles como Full Stack Developer o consultoría técnica. Escríbeme y conversemos sobre tu plataforma.',

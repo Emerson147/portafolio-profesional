@@ -37,6 +37,8 @@ const CORE_STACK_FILTERS = ['all', 'Angular', 'Spring Boot', 'PostgreSQL'] as co
     <section id="projects" class="py-16 md:py-24 px-6 bg-transparent">
       <div class="max-w-6xl mx-auto">
         <app-section-header
+          index="03"
+          [kicker]="i18n.t().projects.kicker"
           [title]="i18n.t().projects.title"
           [subtitle]="i18n.t().projects.subtitle"
         />

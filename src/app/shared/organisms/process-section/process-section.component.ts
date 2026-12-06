@@ -19,6 +19,8 @@ const STEP_ICONS: MaterialIconName[] = [
     <section id="process" class="py-16 md:py-24 px-6 bg-transparent">
       <div class="max-w-6xl mx-auto">
         <app-section-header
+          index="02"
+          [kicker]="i18n.t().process.kicker"
           [title]="i18n.t().process.title"
           [subtitle]="i18n.t().process.subtitle"
         />

@@ -323,6 +323,8 @@ describe('Portfolio Step 2 bug fixes', () => {
     homeFixture.detectChanges();
     const el = homeFixture.nativeElement as HTMLElement;
     expect(el.querySelector('app-code-snippet')).toBeTruthy();
+    expect(el.querySelectorAll('app-section-header .section-eyebrow').length).toBe(6);
+    expect(el.querySelectorAll('app-section-header .section-header-rule').length).toBe(6);
     expect(el.querySelector('app-process-section')).toBeTruthy();
     expect(el.querySelector('app-stack-section')).toBeTruthy();
     expect(el.textContent).toContain('Dominio y necesidad');

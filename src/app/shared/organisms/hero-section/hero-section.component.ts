@@ -22,7 +22,9 @@ import { TranslateService } from '../../../core/services/translate.service';
               {{ i18n.t().hero.headline }}
             </h1>
 
-            <p class="hero-enter hero-enter-delay text-body-lg text-muted max-w-[46ch] leading-relaxed">
+            <p
+              class="hero-enter hero-enter-delay text-body-lg text-muted max-w-[46ch] leading-relaxed text-pretty"
+            >
               {{ i18n.t().hero.subtitle }}
             </p>
 
@@ -52,8 +54,6 @@ import { TranslateService } from '../../../core/services/translate.service';
             <app-code-snippet />
           </div>
         </div>
-
-        <hr class="mt-12 md:mt-16 border-0 border-t border-outline-sub/60" />
       </div>
     </section>
   `,

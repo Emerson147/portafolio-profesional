@@ -21,6 +21,8 @@ interface SocialLink {
     <section id="contact-form" class="py-16 md:py-24 px-6 bg-transparent">
       <div class="max-w-6xl mx-auto">
         <app-section-header
+          index="06"
+          [kicker]="i18n.t().contact.kicker"
           [title]="i18n.t().contact.title"
           [subtitle]="i18n.t().contact.subtitle"
         />

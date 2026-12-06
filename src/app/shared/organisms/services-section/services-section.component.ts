@@ -16,6 +16,8 @@ const SOLUTION_ICONS: MaterialIconName[] = ['deployed_code', 'palette', 'archite
     <section id="services" class="py-16 md:py-24 px-6 bg-transparent">
       <div class="max-w-6xl mx-auto">
         <app-section-header
+          index="05"
+          [kicker]="i18n.t().services.kicker"
           [title]="i18n.t().services.title"
           [subtitle]="i18n.t().services.subtitle"
         />

@@ -684,9 +684,18 @@ export class TopbarComponent implements AfterViewInit, OnDestroy {
     if (this.activeRoute().startsWith('/blog')) return;
     if (Date.now() < this.clickLockUntil) return;
 
-    // Clear active section highlight at the top of the Hero so navigation starts neutral
+    // Clear active section highlight at the top of the Hero and reset lingering section hash on scroll-up
     if (window.scrollY < 80) {
-      this.activeFragment.set(null);
+      if (this.activeFragment() !== null) {
+        this.activeFragment.set(null);
+        if (window.location.hash && window.location.pathname === '/') {
+          try {
+            history.replaceState(null, '', '/');
+          } catch {
+            // Ignore restricted history state contexts
+          }
+        }
+      }
       return;
     }
 

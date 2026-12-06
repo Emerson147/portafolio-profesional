@@ -29,7 +29,11 @@ interface CapabilityItem {
   template: `
     <section id="about" #sectionEl class="py-16 md:py-24 px-6 bg-transparent">
       <div class="max-w-6xl mx-auto">
-        <app-section-header [title]="i18n.t().about.title" />
+        <app-section-header
+          index="01"
+          [kicker]="i18n.t().about.kicker"
+          [title]="i18n.t().about.title"
+        />
 
         <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           <!-- Portrait column (tonal M3 frame without hairline box) -->

@@ -31,6 +31,7 @@ export const en: Translations = {
     cta_contact: 'Get in touch',
   },
   about: {
+    kicker: 'Profile',
     title: 'About me',
     name: 'Emerson Quijada Rafael',
     subtitle: 'Full Stack Developer · Certified Computing Technician',
@@ -58,6 +59,7 @@ export const en: Translations = {
     frontend_label: 'Frontend',
   },
   process: {
+    kicker: 'Workflow',
     title: 'Methodology',
     subtitle: 'Four clear stages from domain analysis to resilient production releases.',
     steps: [
@@ -92,6 +94,7 @@ export const en: Translations = {
     ],
   },
   stack: {
+    kicker: 'Capabilities',
     title: 'Tech stack',
     subtitle:
       'Tools chosen for what they solve in production: transactional integrity, domain clarity, and maintainable UI.',
@@ -191,6 +194,7 @@ export const en: Translations = {
     ],
   },
   services: {
+    kicker: 'Services',
     title: 'Solutions',
     subtitle:
       'How I help your business or engineering team, focused directly on the problem to solve.',
@@ -237,6 +241,7 @@ export const en: Translations = {
     ],
   },
   projects: {
+    kicker: 'Portfolio',
     title: 'Featured projects',
     subtitle:
       'Production platforms and engineering labs with documented architecture, verifiable metrics, and case-study breakdowns.',
@@ -325,6 +330,7 @@ export const en: Translations = {
     },
   },
   contact: {
+    kicker: 'Contact',
     title: "Let's start a project",
     subtitle:
       'Available for Full Stack Developer roles or technical consulting. Write to me and let us discuss your platform.',
