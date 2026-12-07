@@ -1,6 +1,7 @@
 import {
   Component,
   ChangeDetectorRef,
+  effect,
   inject,
   signal,
   computed,
@@ -13,6 +14,7 @@ import {
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { BlogService } from '../../core/services/blog.service';
+import { SeoService } from '../../core/services/seo.service';
 import { TranslateService } from '../../core/services/translate.service';
 import { BlogPost } from '../../core/data/blog.data';
 import { prefersReducedMotion } from '../../core/utils/dom.util';
@@ -222,7 +224,7 @@ const STATUS_ICONS: Record<BlogPost['status'], MaterialIconName> = {
                       <div
                         class="rounded-[20px] bg-surface-box/85 p-6 flex flex-col justify-between gap-5"
                       >
-                        <div class="grid grid-cols-3 gap-3 font-mono">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 font-mono">
                           <div>
                             <p class="text-[11.5px] text-muted mb-1">
                               {{ i18n.t().blog.reading_label }}
@@ -362,6 +364,7 @@ export class BlogListPageComponent implements OnInit, OnDestroy {
   private platformId = inject(PLATFORM_ID);
   private cdr = inject(ChangeDetectorRef);
   private blogService = inject(BlogService);
+  private seo = inject(SeoService);
   i18n = inject(TranslateService);
 
   private cardElements = viewChildren<ElementRef<HTMLElement>>('blogCardEl');
@@ -372,6 +375,19 @@ export class BlogListPageComponent implements OnInit, OnDestroy {
   allPosts = signal<BlogPost[]>([]);
   activeTopic = signal<string>('all');
   searchQuery = signal<string>('');
+
+  constructor() {
+    effect(() => {
+      const lang = this.i18n.lang();
+      const seo = this.i18n.t().seo;
+      this.seo.update({
+        title: seo.blog_title,
+        description: seo.blog_description,
+        type: 'website',
+        locale: lang === 'es' ? 'es_PE' : 'en_US',
+      });
+    });
+  }
 
   filteredPosts = computed(() => {
     const topicId = this.activeTopic();

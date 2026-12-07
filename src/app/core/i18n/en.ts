@@ -415,4 +415,12 @@ export const en: Translations = {
     count_plural: 'published articles',
     scroll_top: 'Back to top',
   },
+  seo: {
+    home_title: 'Emerson Quijada | MigatteDev - Full Stack Developer',
+    home_description:
+      'Portfolio of Emerson Quijada Rafael (MigatteDev) — Full Stack Developer specialized in Java 21, Spring Boot 3.5, Angular, Hexagonal Architecture, and Material 3 Expressive Design Systems.',
+    blog_title: 'Digital Garden — MigatteDev',
+    blog_description:
+      'Engineering notes on software design, backend/frontend architecture, and production lessons.',
+  },
 };

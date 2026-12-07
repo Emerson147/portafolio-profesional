@@ -312,6 +312,14 @@ body {
         var(--md-sys-motion-spring-expressive-fast-spatial-curve, cubic-bezier(0.42, 1.67, 0.21, 0.9));
   }
 
+  @media (max-width: 479px) {
+    .m3-btn-group-item {
+      --_m3-item-px: 12px;
+      min-block-size: 38px;
+      font-size: 0.75rem;
+    }
+  }
+
   .m3-btn-group-item:first-child {
     border-start-start-radius: var(--md-comp-button-shape-pill, 24px);
     border-end-start-radius: var(--md-comp-button-shape-pill, 24px);

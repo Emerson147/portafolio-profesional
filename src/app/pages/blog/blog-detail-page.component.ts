@@ -14,12 +14,12 @@ import {
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink, ActivatedRoute } from '@angular/router';
-import { Meta, Title } from '@angular/platform-browser';
 import { Subscription } from 'rxjs';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { BlogService } from '../../core/services/blog.service';
 import { BlogPost } from '../../core/data/blog.data';
 import { MarkdownService } from '../../core/services/markdown.service';
+import { SeoService } from '../../core/services/seo.service';
 import { TranslateService } from '../../core/services/translate.service';
 import { prefersReducedMotion } from '../../core/utils/dom.util';
 import { IconComponent, MaterialIconName } from '../../shared/atoms/icon/icon.component';
@@ -413,8 +413,7 @@ export class BlogDetailPageComponent implements OnInit, OnDestroy {
   private sanitizer = inject(DomSanitizer);
   private markdownService = inject(MarkdownService);
   private platformId = inject(PLATFORM_ID);
-  private meta = inject(Meta);
-  private titleService = inject(Title);
+  private seo = inject(SeoService);
   i18n = inject(TranslateService);
 
   private proseHostRef = viewChild<ElementRef<HTMLElement>>('proseHost');
@@ -457,6 +456,29 @@ export class BlogDetailPageComponent implements OnInit, OnDestroy {
           this.enhanceProseDom(host);
         }
       });
+    });
+
+    effect(() => {
+      const lang = this.i18n.lang();
+      const locale = lang === 'es' ? 'es_PE' : 'en_US';
+      const current = this.post();
+
+      if (current) {
+        this.seo.update({
+          title: `${current.title} — MigatteDev`,
+          description: current.excerpt,
+          type: 'article',
+          locale,
+        });
+      } else if (this.notFound()) {
+        const t = this.i18n.t();
+        this.seo.update({
+          title: `${t.blog.not_found_title} — MigatteDev`,
+          description: t.seo.blog_description,
+          type: 'website',
+          locale,
+        });
+      }
     });
   }
 
@@ -523,12 +545,6 @@ export class BlogDetailPageComponent implements OnInit, OnDestroy {
     this.post.set(found);
     this.readingProgress.set(0);
 
-    this.titleService.setTitle(`${found.title} — MigatteDev`);
-    this.meta.updateTag({ name: 'description', content: found.excerpt });
-    this.meta.updateTag({ property: 'og:title', content: found.title });
-    this.meta.updateTag({ property: 'og:description', content: found.excerpt });
-    this.meta.updateTag({ property: 'og:type', content: 'article' });
-
     const html = this.markdownService.parse(found.content);
     this.safeContent.set(this.sanitizer.bypassSecurityTrustHtml(html));
 
@@ -586,7 +602,6 @@ export class BlogDetailPageComponent implements OnInit, OnDestroy {
     this.activeHeadingId.set('');
     this.readingProgress.set(0);
     this.notFound.set(true);
-    this.titleService.setTitle(`${this.i18n.t().blog.not_found_title} — MigatteDev`);
   }
 
   getStatusIcon(status: BlogPost['status']): MaterialIconName {

@@ -179,6 +179,13 @@ describe('Portfolio Step 2 bug fixes', () => {
     expect(topicBtns.length).toBe(4);
     expect(el.querySelectorAll('.blog-card').length).toBe(BLOG_POSTS.length);
 
+    expect(document.title).toBe('Jardín Digital — MigatteDev');
+    TestBed.inject(TranslateService).toggle();
+    fixture.detectChanges();
+    expect(document.title).toBe('Digital Garden — MigatteDev');
+    TestBed.inject(TranslateService).toggle();
+    fixture.detectChanges();
+
     fixture.componentInstance.setActiveTopic('Angular');
     fixture.detectChanges();
     expect(fixture.componentInstance.filteredPosts().length).toBe(2);
@@ -323,6 +330,9 @@ describe('Portfolio Step 2 bug fixes', () => {
     homeFixture.detectChanges();
     const el = homeFixture.nativeElement as HTMLElement;
     expect(el.querySelector('app-code-snippet')).toBeTruthy();
+    expect(el.querySelector('.code-editor-track.flex-nowrap')).toBeTruthy();
+    expect(document.title).toBe('Emerson Quijada | MigatteDev - Full Stack Developer');
+    expect(el.querySelector('picture source[srcset="images/emerson_1.webp"]')).toBeTruthy();
     expect(el.querySelectorAll('app-section-header .section-eyebrow').length).toBe(6);
     expect(el.querySelectorAll('app-section-header .section-header-rule').length).toBe(6);
     expect(el.querySelector('app-process-section')).toBeTruthy();
@@ -395,6 +405,25 @@ describe('Portfolio Step 2 bug fixes', () => {
       expect(comp.navPillX()).toBe('260px');
       expect(comp.navPillW()).toBe('92px');
       expect(navList!.classList.contains('nav-pill-animate')).toBe(true);
+
+      // Palette badge sits outside the overflow-clipped .state-layer button
+      const paletteTrigger = el.querySelector<HTMLButtonElement>('#zen-palette-trigger');
+      const paletteDot = el.querySelector<HTMLElement>('.zen-palette-dot');
+      expect(paletteTrigger && paletteDot).toBeTruthy();
+      expect(paletteTrigger!.contains(paletteDot!)).toBe(false);
+
+      // Mobile menu toggles open with container sheet and animates closed on outside tap
+      comp.toggleMobile();
+      fixture.detectChanges();
+      expect(comp.mobileOpen()).toBe(true);
+      expect(navList!.classList.contains('mobile-sheet-open')).toBe(true);
+      document.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      fixture.detectChanges();
+      expect(comp.mobileOpen()).toBe(false);
+      expect(comp.mobileClosing()).toBe(true);
+      vi.advanceTimersByTime(200);
+      fixture.detectChanges();
+      expect(comp.mobileClosing()).toBe(false);
     } finally {
       Object.defineProperty(window, 'innerWidth', { value: origInnerWidth, configurable: true });
     }

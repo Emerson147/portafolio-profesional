@@ -15,7 +15,7 @@ import { TranslateService } from '../../../core/services/translate.service';
       <div class="max-w-6xl mx-auto">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <!-- Open Editorial Stage (directly on the mineral canvas — no box) -->
-          <div class="lg:col-span-6 space-y-6">
+          <div class="lg:col-span-6 space-y-6 min-w-0">
             <h1
               class="hero-enter text-[clamp(2.5rem,5.2vw,4.25rem)] font-extrabold tracking-[-0.04em] leading-[1.02] text-main text-balance"
             >
@@ -50,7 +50,7 @@ import { TranslateService } from '../../../core/services/translate.service';
           </div>
 
           <!-- Calm Live Workbench -->
-          <div class="lg:col-span-6 hero-enter hero-enter-delay">
+          <div class="lg:col-span-6 hero-enter hero-enter-delay min-w-0">
             <app-code-snippet />
           </div>
         </div>

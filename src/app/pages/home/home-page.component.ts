@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { SeoService } from '../../core/services/seo.service';
+import { TranslateService } from '../../core/services/translate.service';
 import { MainLayoutComponent } from '../../layouts/main-layout/main-layout.component';
 import { HeroSectionComponent } from '../../shared/organisms/hero-section/hero-section.component';
 import { AboutSectionComponent } from '../../shared/organisms/about-section/about-section.component';
@@ -44,4 +46,20 @@ import { ContactSectionComponent } from '../../shared/organisms/contact-section/
     `,
   ],
 })
-export class HomePageComponent {}
+export class HomePageComponent {
+  private seo = inject(SeoService);
+  private i18n = inject(TranslateService);
+
+  constructor() {
+    effect(() => {
+      const lang = this.i18n.lang();
+      const seo = this.i18n.t().seo;
+      this.seo.update({
+        title: seo.home_title,
+        description: seo.home_description,
+        type: 'website',
+        locale: lang === 'es' ? 'es_PE' : 'en_US',
+      });
+    });
+  }
+}

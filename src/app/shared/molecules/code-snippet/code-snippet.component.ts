@@ -194,9 +194,9 @@ const TABS: Tab[] = [
       class="code-editor relative shadow-m3-level2 overflow-hidden flex flex-col"
     >
       <!-- Single-row M3 Expressive Connected Tab Header -->
-      <div class="code-editor-bar flex items-center justify-between gap-3 px-4 py-3">
+      <div class="code-editor-bar flex items-center justify-between gap-3 px-3 sm:px-4 py-3">
         <div
-          class="code-editor-track flex flex-wrap items-center gap-1 p-1 rounded-m3-full"
+          class="code-editor-track flex flex-nowrap items-center gap-1 p-1 rounded-m3-full max-w-full overflow-x-auto"
           role="tablist"
           aria-label="Code samples"
         >
@@ -206,7 +206,7 @@ const TABS: Tab[] = [
               role="tab"
               [attr.aria-selected]="activeTab() === i"
               (click)="selectTab(i)"
-              class="code-editor-tab focus-ring-m3 px-3 py-1.5 text-[12.5px] font-mono whitespace-nowrap cursor-pointer"
+              class="code-editor-tab focus-ring-m3 shrink-0 px-2.5 sm:px-3 py-1.5 text-[11.5px] sm:text-[12.5px] font-mono whitespace-nowrap cursor-pointer"
               [class.code-editor-tab--active]="activeTab() === i"
             >
               <span
@@ -285,6 +285,8 @@ const TABS: Tab[] = [
 
       /* Calm slate charcoal tonal surface with M3 Expressive 28px corner scale */
       .code-editor {
+        min-width: 0;
+        max-width: 100%;
         border-radius: var(--md-sys-shape-corner-extra-large);
         background-color: var(--md-sys-color-surface-container-high);
         color: var(--md-sys-color-on-surface);
@@ -297,6 +299,11 @@ const TABS: Tab[] = [
 
       .code-editor-track {
         background-color: var(--md-sys-color-surface-container-highest);
+        scrollbar-width: none;
+      }
+
+      .code-editor-track::-webkit-scrollbar {
+        display: none;
       }
 
       .code-editor-tab {

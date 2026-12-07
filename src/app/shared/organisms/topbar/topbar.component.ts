@@ -13,6 +13,7 @@ import {
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { prefersReducedMotion } from '../../../core/utils/dom.util';
 import { LogoComponent } from '../../atoms/logo/logo.component';
 import { IconComponent } from '../../atoms/icon/icon.component';
 import { NAVIGATION, NavItem } from '../../../core/data/navigation.data';
@@ -32,10 +33,11 @@ type HomeAnchor = (typeof HOME_ANCHORS)[number];
       {{ i18n.t().nav.skip_to_content }}
     </a>
 
-    <header class="w-full h-[4.25rem] px-4 sm:px-6 flex items-center justify-center pointer-events-none">
+    <header class="w-full h-[4.25rem] px-3 sm:px-6 flex items-center justify-center pointer-events-none">
       <div
-        class="topbar-capsule pointer-events-auto relative w-full mx-auto flex items-center justify-between gap-3 sm:gap-5 rounded-m3-full border"
-        [class.topbar-capsule--floating]="isScrolled() || mobileOpen()"
+        #topbarCapsule
+        class="topbar-capsule pointer-events-auto relative w-full mx-auto flex items-center justify-between gap-2 sm:gap-5 rounded-m3-full border"
+        [class.topbar-capsule--floating]="isScrolled() || mobileOpen() || mobileClosing()"
       >
         <div class="shrink-0 flex items-center">
           <app-logo />
@@ -49,18 +51,15 @@ type HomeAnchor = (typeof HOME_ANCHORS)[number];
             class="nav-pill-track md:flex md:flex-row md:items-center md:gap-1"
             [class.nav-pill-ready]="navPillReady()"
             [class.nav-pill-animate]="navPillAnimate()"
+            [class.mobile-sheet-open]="mobileOpen()"
+            [class.mobile-sheet-closing]="mobileClosing()"
             [style.--nav-pill-x]="navPillX()"
             [style.--nav-pill-w]="navPillW()"
-            [class.hidden]="!mobileOpen()"
-            [class.flex]="mobileOpen()"
-            [class.flex-col]="mobileOpen()"
-            [class.gap-1]="mobileOpen()"
-            [class.mobile-nav-sheet]="mobileOpen()"
           >
-            @for (item of navigation; track item.labelKey) {
+            @for (item of navigation; track item.labelKey; let i = $index) {
               @let active = isItemActive(item);
               @let label = i18n.t().nav[item.labelKey];
-              <li class="shrink-0">
+              <li class="nav-item shrink-0" [style.--nav-item-idx]="i">
                 @if (item.type === 'route') {
                   <a
                     [routerLink]="item.href"
@@ -98,7 +97,7 @@ type HomeAnchor = (typeof HOME_ANCHORS)[number];
         </nav>
 
         <!-- Utility controls: language, Zen OKLCH pigment selector, dark/light toggle, mobile menu -->
-        <div class="shrink-0 flex items-center gap-1">
+        <div class="shrink-0 flex items-center gap-0.5 sm:gap-1">
           <span class="hidden md:block h-4 w-px bg-outline-sub/80 mr-1.5" aria-hidden="true"></span>
 
           <button
@@ -131,12 +130,13 @@ type HomeAnchor = (typeof HOME_ANCHORS)[number];
               [attr.aria-label]="i18n.t().nav.palette_label"
             >
               <app-icon name="palette" [size]="18" />
-              <span
-                class="zen-palette-dot absolute bottom-1 right-1 w-2 h-2 rounded-full"
-                [style.background-color]="activeSwatch()"
-                aria-hidden="true"
-              ></span>
             </button>
+
+            <span
+              class="zen-palette-dot pointer-events-none absolute bottom-0.5 right-0.5 w-2.5 h-2.5 rounded-full"
+              [style.background-color]="activeSwatch()"
+              aria-hidden="true"
+            ></span>
 
             <div
               #palettePanel
@@ -272,23 +272,84 @@ type HomeAnchor = (typeof HOME_ANCHORS)[number];
         background-color: color-mix(in oklab, var(--md-sys-color-surface-container) 95%, transparent);
       }
 
-      /* Floating mobile menu card below the capsule */
+      /* Solid M3 surface + trigger-originated container expand for mobile menu */
       @media (max-width: 767px) {
-        .mobile-nav-sheet {
+        .nav-pill-track {
+          display: none;
           position: absolute;
           inset-inline: 0;
           inset-block-start: calc(100% + 0.5rem);
           padding: 0.75rem;
           border-radius: var(--md-sys-shape-corner-extra-large, 28px);
-          background-color: color-mix(in oklab, var(--md-sys-color-surface-container-low) 95%, transparent);
-          backdrop-filter: blur(20px);
-          -webkit-backdrop-filter: blur(20px);
+          background-color: var(--md-sys-color-surface-container-lowest);
           border: 1px solid var(--md-sys-color-outline-variant);
-          box-shadow: var(--md-sys-elevation-level3);
+          box-shadow: var(--md-sys-elevation-level4);
+          transform-origin: calc(100% - 1.25rem) -0.75rem;
         }
 
-        :host-context(.dark) .mobile-nav-sheet {
-          background-color: color-mix(in oklab, var(--md-sys-color-surface-container) 95%, transparent);
+        :host-context(.dark) .nav-pill-track {
+          background-color: var(--md-sys-color-surface-container-high);
+        }
+
+        .nav-pill-track.mobile-sheet-open,
+        .nav-pill-track.mobile-sheet-closing {
+          display: flex;
+          flex-direction: column;
+          gap: 0.25rem;
+        }
+      }
+
+      @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+        .nav-pill-track.mobile-sheet-open,
+        .nav-pill-track.mobile-sheet-closing {
+          transition:
+            transform 320ms
+              var(--md-sys-motion-easing-emphasized-decelerate, cubic-bezier(0.05, 0.7, 0.1, 1)),
+            opacity 200ms var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+        }
+
+        .nav-pill-track.mobile-sheet-open {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+
+        @starting-style {
+          .nav-pill-track.mobile-sheet-open {
+            opacity: 0;
+            transform: scale(0.86) translateY(-10px);
+          }
+        }
+
+        .nav-pill-track.mobile-sheet-closing {
+          opacity: 0;
+          transform: scale(0.9) translateY(-8px);
+          pointer-events: none;
+          transition-duration: 180ms, 160ms;
+          transition-timing-function:
+            var(--md-sys-motion-easing-emphasized-accelerate, cubic-bezier(0.3, 0, 0.8, 0.15)),
+            linear;
+        }
+
+        .nav-pill-track.mobile-sheet-open .nav-item {
+          animation: mobileNavItemIn 260ms
+            var(--md-sys-motion-easing-emphasized-decelerate, cubic-bezier(0.05, 0.7, 0.1, 1))
+            calc(45ms + var(--nav-item-idx, 0) * 28ms) both;
+        }
+
+        .nav-pill-track.mobile-sheet-closing .nav-item {
+          opacity: 0;
+          transition: opacity 100ms linear;
+        }
+      }
+
+      @keyframes mobileNavItemIn {
+        from {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
         }
       }
 
@@ -399,6 +460,7 @@ export class TopbarComponent implements AfterViewInit, OnDestroy {
   navigation = NAVIGATION;
   isScrolled = signal(false);
   mobileOpen = signal(false);
+  mobileClosing = signal(false);
   paletteOpen = signal(false);
   activeRoute = signal<string>('/');
   activeFragment = signal<HomeAnchor | null>(null);
@@ -413,6 +475,7 @@ export class TopbarComponent implements AfterViewInit, OnDestroy {
   private router = inject(Router);
   private platformId = inject(PLATFORM_ID);
 
+  @ViewChild('topbarCapsule') private topbarCapsuleRef?: ElementRef<HTMLElement>;
   @ViewChild('navList') private navListRef?: ElementRef<HTMLUListElement>;
   @ViewChild('paletteTrigger') private paletteTriggerRef?: ElementRef<HTMLButtonElement>;
   @ViewChild('palettePanel') private palettePanelRef?: ElementRef<HTMLElement>;
@@ -430,6 +493,7 @@ export class TopbarComponent implements AfterViewInit, OnDestroy {
   private rafPending = false;
   private pillRafId = 0;
   private pillAnimateTimer: ReturnType<typeof setTimeout> | null = null;
+  private mobileCloseTimer: ReturnType<typeof setTimeout> | null = null;
   private clickLockUntil = 0;
 
   private onScrollHandler = () => {
@@ -453,12 +517,19 @@ export class TopbarComponent implements AfterViewInit, OnDestroy {
   };
 
   private onPointerDownHandler = (event: PointerEvent) => {
-    if (this.supportsPopover || !this.paletteOpen()) return;
     const target = event.target as Node | null;
-    const triggerEl = this.paletteTriggerRef?.nativeElement;
-    const panelEl = this.palettePanelRef?.nativeElement;
-    if (target && !triggerEl?.contains(target) && !panelEl?.contains(target)) {
-      this.paletteOpen.set(false);
+    if (!target) return;
+
+    if (this.mobileOpen() && !this.topbarCapsuleRef?.nativeElement.contains(target)) {
+      this.closeMobile();
+    }
+
+    if (!this.supportsPopover && this.paletteOpen()) {
+      const triggerEl = this.paletteTriggerRef?.nativeElement;
+      const panelEl = this.palettePanelRef?.nativeElement;
+      if (!triggerEl?.contains(target) && !panelEl?.contains(target)) {
+        this.paletteOpen.set(false);
+      }
     }
   };
 
@@ -510,6 +581,7 @@ export class TopbarComponent implements AfterViewInit, OnDestroy {
     this.navResizeObserver?.disconnect();
     if (this.pillRafId) cancelAnimationFrame(this.pillRafId);
     if (this.pillAnimateTimer) clearTimeout(this.pillAnimateTimer);
+    if (this.mobileCloseTimer) clearTimeout(this.mobileCloseTimer);
     if (isPlatformBrowser(this.platformId)) {
       window.removeEventListener('scroll', this.onScrollHandler);
       document.removeEventListener('keydown', this.onKeydownHandler);
@@ -525,14 +597,40 @@ export class TopbarComponent implements AfterViewInit, OnDestroy {
   }
 
   toggleMobile() {
-    this.mobileOpen.update((v) => !v);
+    if (this.mobileOpen()) {
+      this.closeMobile();
+      return;
+    }
+    if (this.mobileCloseTimer) {
+      clearTimeout(this.mobileCloseTimer);
+      this.mobileCloseTimer = null;
+    }
+    this.mobileClosing.set(false);
+    if (!this.supportsPopover) {
+      this.paletteOpen.set(false);
+    }
+    this.mobileOpen.set(true);
   }
 
   closeMobile() {
+    if (!this.mobileOpen()) return;
     this.mobileOpen.set(false);
+
+    if (!isPlatformBrowser(this.platformId) || prefersReducedMotion()) {
+      this.mobileClosing.set(false);
+      return;
+    }
+
+    this.mobileClosing.set(true);
+    if (this.mobileCloseTimer) clearTimeout(this.mobileCloseTimer);
+    this.mobileCloseTimer = setTimeout(() => {
+      this.mobileClosing.set(false);
+      this.mobileCloseTimer = null;
+    }, 185);
   }
 
   onPaletteTriggerClick() {
+    this.closeMobile();
     // Native popovertarget toggles the top-layer panel automatically
     if (this.supportsPopover) return;
     this.paletteOpen.update((v) => !v);
@@ -553,7 +651,7 @@ export class TopbarComponent implements AfterViewInit, OnDestroy {
 
   navPillClass(active: boolean): string {
     const base =
-      'nav-pill focus-ring-m3 relative z-10 inline-flex items-center justify-between md:justify-center gap-2 w-full md:w-auto px-3.5 py-2.5 md:py-1.5 rounded-m3-full text-sm transition-[background-color,color,transform] duration-200 active:scale-[0.97] whitespace-nowrap no-underline';
+      'nav-pill focus-ring-m3 relative z-10 inline-flex items-center justify-between md:justify-center gap-2 w-full md:w-auto px-3.5 min-h-11 py-2.5 md:min-h-0 md:py-1.5 rounded-m3-full text-sm transition-[background-color,color,transform] duration-200 active:scale-[0.97] whitespace-nowrap no-underline';
     return active
       ? `${base} nav-pill--active bg-primary-box text-on-primary-box font-semibold`
       : `${base} text-muted hover:text-main hover:bg-surface-box font-medium`;

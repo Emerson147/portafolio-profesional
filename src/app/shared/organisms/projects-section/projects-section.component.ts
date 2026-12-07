@@ -165,7 +165,7 @@ const CORE_STACK_FILTERS = ['all', 'Angular', 'Spring Boot', 'PostgreSQL'] as co
                       </div>
                     </div>
 
-                    <dl class="grid grid-cols-3 gap-4 m-0">
+                    <dl class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 m-0">
                       @for (metric of project.localizedMetrics; track metric.label) {
                         <div class="min-w-0 flex flex-col gap-1">
                           <dd class="order-1 text-headline-sm-emphasized text-main font-mono tabular-nums m-0">
@@ -248,7 +248,7 @@ const CORE_STACK_FILTERS = ['all', 'Angular', 'Spring Boot', 'PostgreSQL'] as co
 
                   <!-- Unified Tonal Metrics Inset + Stack Footer -->
                   <div class="space-y-4">
-                    <dl class="grid grid-cols-3 gap-4 rounded-[18px] bg-surface-box/75 p-4 m-0">
+                    <dl class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 rounded-[18px] bg-surface-box/75 p-4 m-0">
                       @for (metric of project.localizedMetrics; track metric.label) {
                         <div class="min-w-0 flex flex-col gap-1">
                           <dd class="order-1 text-title-lg-emphasized text-main font-mono tabular-nums m-0">

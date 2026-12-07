@@ -154,7 +154,7 @@ import { IconComponent } from '../../atoms/icon/icon.component';
                   <p class="font-mono text-[12px] text-muted mb-4">
                     {{ i18n.t().projects.metrics_heading }}
                   </p>
-                  <dl class="grid grid-cols-3 gap-4 m-0">
+                  <dl class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 m-0">
                     @for (metric of p.localizedMetrics; track metric.label) {
                       <div class="min-w-0 flex flex-col gap-1">
                         <dd

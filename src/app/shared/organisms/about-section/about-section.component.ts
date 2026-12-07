@@ -40,12 +40,18 @@ interface CapabilityItem {
           <div class="lg:col-span-4">
             <div class="max-w-xs space-y-5">
               <div class="rounded-[28px] overflow-hidden bg-surface-box shadow-m3-level1 aspect-[4/5]">
-                <img
-                  src="images/emerson_1.png"
-                  alt="Emerson Quijada Rafael"
-                  class="w-full h-full object-cover object-top"
-                  loading="lazy"
-                />
+                <picture class="block w-full h-full">
+                  <source type="image/webp" srcset="images/emerson_1.webp" />
+                  <img
+                    src="images/emerson_1.png"
+                    alt="Emerson Quijada Rafael"
+                    width="640"
+                    height="855"
+                    class="w-full h-full object-cover object-top"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
               </div>
 
               <ul class="space-y-2.5 text-body-md text-muted list-none m-0 p-0">
