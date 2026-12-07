@@ -27,10 +27,10 @@ interface SocialLink {
           [subtitle]="i18n.t().contact.subtitle"
         />
 
-        <div class="grid lg:grid-cols-[1fr_1.45fr] gap-10 lg:gap-14 items-stretch">
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] gap-8 lg:gap-14 items-stretch">
           <!-- Left: Contact Channels & Availability -->
-          <div class="flex flex-col justify-between gap-6">
-            <div class="space-y-4">
+          <div class="flex flex-col justify-between gap-6 min-w-0">
+            <div class="space-y-4 min-w-0">
               <div class="inline-flex items-center gap-2.5 text-body-md text-main font-medium">
                 <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
                 <span>{{ i18n.t().contact.status_available }}</span>
@@ -39,23 +39,23 @@ interface SocialLink {
               <div class="space-y-3">
                 <!-- Direct Email with One-Click Copy -->
                 <div
-                  class="rounded-[20px] bg-surface-low p-4 flex items-center justify-between gap-3 transition-colors duration-200 hover:bg-surface-box/75"
+                  class="rounded-[20px] bg-surface-low p-3.5 sm:p-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 min-w-0 transition-colors duration-200 hover:bg-surface-box/75"
                 >
                   <a
                     href="mailto:emersontec147@gmail.com"
-                    class="focus-ring-m3 flex items-center gap-4 min-w-0 flex-1 no-underline rounded-[12px] group"
+                    class="focus-ring-m3 flex items-center gap-3 sm:gap-4 min-w-0 flex-1 no-underline rounded-[12px] group"
                   >
                     <div
-                      class="w-11 h-11 rounded-m3-full bg-surface flex items-center justify-center shrink-0 text-primary"
+                      class="w-9 h-9 sm:w-11 sm:h-11 rounded-m3-full bg-surface flex items-center justify-center shrink-0 text-primary"
                     >
-                      <app-icon name="mail" [size]="20" />
+                      <app-icon name="mail" [size]="19" />
                     </div>
                     <div class="min-w-0">
                       <p class="font-mono text-label-md text-muted">
                         {{ i18n.t().contact.email_label }}
                       </p>
                       <p
-                        class="text-title-sm-emphasized text-main group-hover:text-primary transition-colors truncate"
+                        class="text-[13.5px] sm:text-title-sm-emphasized text-main group-hover:text-primary transition-colors truncate"
                       >
                         emersontec147@gmail.com
                       </p>
@@ -81,19 +81,19 @@ interface SocialLink {
                     [href]="link.href"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="card-tonal state-layer focus-ring-m3 flex items-center gap-4 p-4 rounded-[20px] no-underline group"
+                    class="card-tonal state-layer focus-ring-m3 flex items-center gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-[20px] min-w-0 no-underline group"
                   >
                     <div
-                      class="w-11 h-11 rounded-m3-full bg-surface-box flex items-center justify-center shrink-0 text-primary"
+                      class="w-9 h-9 sm:w-11 sm:h-11 rounded-m3-full bg-surface-box flex items-center justify-center shrink-0 text-primary"
                     >
-                      <app-icon [name]="link.icon" [size]="20" />
+                      <app-icon [name]="link.icon" [size]="19" />
                     </div>
                     <div class="min-w-0 flex-1">
                       <p class="font-mono text-label-md text-muted">
                         {{ link.label }}
                       </p>
                       <p
-                        class="text-title-sm-emphasized text-main group-hover:text-primary transition-colors truncate"
+                        class="text-[13.5px] sm:text-title-sm-emphasized text-main group-hover:text-primary transition-colors truncate"
                       >
                         {{ link.value }}
                       </p>
@@ -109,7 +109,7 @@ interface SocialLink {
             </div>
 
             <!-- Balanced Availability & Response Strip -->
-            <div class="rounded-[20px] bg-surface-low p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="rounded-[20px] bg-surface-low p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
               <div>
                 <p class="font-mono text-[11.5px] text-muted mb-1">
                   {{ i18n.t().contact.availability_label }}
@@ -131,7 +131,7 @@ interface SocialLink {
           </div>
 
           <!-- Right: Borderless Tonal Form -->
-          <div class="rounded-[28px] bg-surface-low p-7 sm:p-9">
+          <div class="rounded-[24px] sm:rounded-[28px] bg-surface-low p-5 sm:p-8 md:p-9 min-w-0">
             @if (submitStatus() === 'success') {
               <div
                 role="status"
@@ -169,8 +169,8 @@ interface SocialLink {
                   {{ i18n.t().contact.title }}
                 </h3>
 
-                <div class="grid md:grid-cols-2 gap-5">
-                  <div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div class="min-w-0">
                     <label
                       for="name"
                       class="block text-label-lg-emphasized text-main mb-1.5"
@@ -202,7 +202,7 @@ interface SocialLink {
                     }
                   </div>
 
-                  <div>
+                  <div class="min-w-0">
                     <label
                       for="email"
                       class="block text-label-lg-emphasized text-main mb-1.5"

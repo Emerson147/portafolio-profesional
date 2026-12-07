@@ -35,9 +35,9 @@ interface CapabilityItem {
           [title]="i18n.t().about.title"
         />
 
-        <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           <!-- Portrait column (tonal M3 frame without hairline box) -->
-          <div class="lg:col-span-4">
+          <div class="lg:col-span-4 min-w-0">
             <div class="max-w-xs space-y-5">
               <div class="rounded-[28px] overflow-hidden bg-surface-box shadow-m3-level1 aspect-[4/5]">
                 <picture class="block w-full h-full">
@@ -68,7 +68,7 @@ interface CapabilityItem {
           </div>
 
           <!-- Narrative & capabilities -->
-          <div class="lg:col-span-8 space-y-8">
+          <div class="lg:col-span-8 space-y-8 min-w-0">
             <div>
               <h3 class="text-headline-md-emphasized text-main tracking-tight">
                 {{ i18n.t().about.name }}
@@ -98,8 +98,8 @@ interface CapabilityItem {
             </div>
 
             <!-- Two-column borderless tonal capability surfaces -->
-            <div class="grid sm:grid-cols-2 gap-5">
-              <div class="rounded-[24px] bg-surface-low p-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div class="rounded-[24px] bg-surface-low p-5 sm:p-6 min-w-0">
                 <h4 class="text-title-md-emphasized text-main mb-4 flex items-center gap-3">
                   <span
                     class="w-9 h-9 rounded-m3-md bg-primary-box text-on-primary-box inline-flex items-center justify-center shrink-0"
@@ -119,7 +119,7 @@ interface CapabilityItem {
                 </ul>
               </div>
 
-              <div class="rounded-[24px] bg-surface-low p-6">
+              <div class="rounded-[24px] bg-surface-low p-5 sm:p-6 min-w-0">
                 <h4 class="text-title-md-emphasized text-main mb-4 flex items-center gap-3">
                   <span
                     class="w-9 h-9 rounded-m3-md bg-tertiary-box text-on-tertiary-box inline-flex items-center justify-center shrink-0"

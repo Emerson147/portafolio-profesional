@@ -206,6 +206,9 @@ describe('Portfolio Step 2 bug fixes', () => {
     const fixture = TestBed.createComponent(ContactSectionComponent);
     fixture.detectChanges();
 
+    const contactEl = fixture.nativeElement as HTMLElement;
+    expect(contactEl.querySelectorAll('#contact-form > div > div.grid > div.min-w-0').length).toBe(2);
+
     const comp = fixture.componentInstance;
 
     // Validation stays deferred when untouched, then flags after invalid submit

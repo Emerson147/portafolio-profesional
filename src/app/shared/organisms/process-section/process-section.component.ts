@@ -70,7 +70,7 @@ const STEP_ICONS: MaterialIconName[] = [
 
                 <!-- Alternating Content Stage (open canvas resting, tonal 28px when active/hovered) -->
                 <div
-                  class="step-card rounded-[28px] p-6 sm:p-7 transition-[background-color,box-shadow,transform] duration-300 ease-m3-standard"
+                  class="step-card rounded-[28px] p-5 sm:p-7 transition-[background-color,box-shadow,transform] duration-300 ease-m3-standard"
                   [class.bg-surface-low]="isActive"
                   [class.shadow-m3-level0]="!isActive"
                   [class.hover:bg-surface-low]="!isActive"
@@ -115,7 +115,7 @@ const STEP_ICONS: MaterialIconName[] = [
       /* Mobile-first 2-col track + content; desktop flips into balanced 3-col zigzag */
       .step-row {
         display: grid;
-        grid-template-columns: 48px 1fr;
+        grid-template-columns: 48px minmax(0, 1fr);
         gap: 1rem;
         align-items: start;
       }
@@ -127,11 +127,12 @@ const STEP_ICONS: MaterialIconName[] = [
 
       .step-card {
         grid-column: 2;
+        min-width: 0;
       }
 
       @media (min-width: 768px) {
         .step-row {
-          grid-template-columns: 1fr 64px 1fr;
+          grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
           gap: 1.5rem;
           align-items: center;
         }

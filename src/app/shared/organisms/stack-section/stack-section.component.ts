@@ -43,7 +43,7 @@ const LAYER_ICONS: Record<string, MaterialIconName> = {
         <!-- Primary Technical Pillars (Purpose-first, zero age counters) -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           @for (pillar of localizedPillars(); track pillar.title) {
-            <div class="rounded-[28px] bg-surface-low p-7 sm:p-8 flex flex-col">
+            <div class="rounded-[28px] bg-surface-low p-5 sm:p-8 flex flex-col min-w-0">
               <div class="flex items-center gap-3.5 pb-5 mb-5 border-b border-outline-sub/55">
                 <div
                   class="w-11 h-11 rounded-m3-md bg-primary-box text-on-primary-box flex items-center justify-center shrink-0"
@@ -88,7 +88,7 @@ const LAYER_ICONS: Record<string, MaterialIconName> = {
         </div>
 
         <!-- Engineering & Operations Inspector (M3 Connected Button Group Tabs) -->
-        <div class="rounded-[28px] bg-surface-low p-7 sm:p-9 mt-6">
+        <div class="rounded-[28px] bg-surface-low p-5 sm:p-9 mt-6 min-w-0">
           <div
             class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 pb-6 border-b border-outline-sub/55"
           >
@@ -102,7 +102,7 @@ const LAYER_ICONS: Record<string, MaterialIconName> = {
             </div>
 
             <div
-              class="m3-btn-group shrink-0"
+              class="m3-btn-group shrink-0 max-w-full min-w-0"
               role="tablist"
               [attr.aria-label]="i18n.t().stack.layer_aria"
             >
@@ -139,7 +139,7 @@ const LAYER_ICONS: Record<string, MaterialIconName> = {
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6 md:min-h-[168px]">
                 @for (card of layer.cards; track card.title; let i = $index) {
                   <div
-                    class="stack-card rounded-[20px] bg-surface hover:bg-surface-box/65 p-5 sm:p-6 flex flex-col justify-between gap-3 transition-[background-color,transform] duration-200 ease-m3-standard hover:-translate-y-0.5"
+                    class="stack-card rounded-[20px] bg-surface hover:bg-surface-box/65 p-5 sm:p-6 flex flex-col justify-between gap-3 min-w-0 transition-[background-color,transform] duration-200 ease-m3-standard hover:-translate-y-0.5"
                     [style.--stagger-idx]="i"
                   >
                     <div>

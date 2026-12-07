@@ -140,15 +140,15 @@ const STATUS_ICONS: Record<BlogPost['status'], MaterialIconName> = {
                     <app-icon name="arrowBack" [size]="16" />
                     <span>{{ i18n.t().blog.back_garden }}</span>
                   </a>
-                  <span class="font-mono text-label-md text-muted">{{ post()!.slug }}</span>
+                  <span class="font-mono text-label-md text-muted truncate max-w-full">{{ post()!.slug }}</span>
                 </div>
 
                 @if (prevPost() || nextPost()) {
-                  <div class="grid sm:grid-cols-2 gap-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     @if (prevPost(); as prev) {
                       <a
                         [routerLink]="['/blog', prev.slug]"
-                        class="card-tonal state-layer focus-ring-m3 p-5 rounded-[20px] no-underline group flex flex-col justify-between gap-2"
+                        class="card-tonal state-layer focus-ring-m3 p-5 rounded-[20px] no-underline group flex flex-col justify-between gap-2 min-w-0"
                       >
                         <span class="inline-flex items-center gap-1.5 font-mono text-label-sm text-muted">
                           <app-icon name="arrowBack" [size]="14" />
@@ -167,7 +167,7 @@ const STATUS_ICONS: Record<BlogPost['status'], MaterialIconName> = {
                     @if (nextPost(); as next) {
                       <a
                         [routerLink]="['/blog', next.slug]"
-                        class="card-tonal state-layer focus-ring-m3 p-5 rounded-[20px] no-underline group flex flex-col justify-between gap-2 sm:text-right sm:items-end"
+                        class="card-tonal state-layer focus-ring-m3 p-5 rounded-[20px] no-underline group flex flex-col justify-between gap-2 sm:text-right sm:items-end min-w-0"
                       >
                         <span class="inline-flex items-center gap-1.5 font-mono text-label-sm text-muted">
                           <span>{{ i18n.t().blog.next_article }}</span>
@@ -188,11 +188,11 @@ const STATUS_ICONS: Record<BlogPost['status'], MaterialIconName> = {
                     <h2 class="text-title-md-emphasized text-main mb-4">
                       {{ i18n.t().blog.related }}
                     </h2>
-                    <div class="grid sm:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       @for (related of relatedPosts(); track related.slug) {
                         <a
                           [routerLink]="['/blog', related.slug]"
-                          class="card-tonal state-layer focus-ring-m3 p-6 rounded-[20px] no-underline group"
+                          class="card-tonal state-layer focus-ring-m3 p-5 sm:p-6 rounded-[20px] no-underline group min-w-0"
                         >
                           <h3
                             class="text-title-md-emphasized text-main group-hover:text-primary transition-colors leading-snug"

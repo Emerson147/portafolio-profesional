@@ -74,7 +74,7 @@ const CORE_STACK_FILTERS = ['all', 'Angular', 'Spring Boot', 'PostgreSQL'] as co
             <article
               #cardEl
               [attr.data-project-slug]="project.slug"
-              class="project-card visible card-tonal overflow-hidden flex flex-col justify-between group"
+              class="project-card visible card-tonal overflow-hidden flex flex-col justify-between group min-w-0"
               [class.md:col-span-2]="isFeatured"
             >
               <!-- Accessible full-card trigger -->
@@ -88,9 +88,9 @@ const CORE_STACK_FILTERS = ['all', 'Angular', 'Spring Boot', 'PostgreSQL'] as co
               @if (isFeatured) {
                 <!-- Featured Asymmetric Case Card -->
                 <div
-                  class="p-7 sm:p-9 grid grid-cols-1 md:grid-cols-[1.2fr_1fr] gap-7 md:gap-8 items-stretch flex-1 pointer-events-none"
+                  class="p-5 sm:p-9 grid grid-cols-1 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-6 md:gap-8 items-stretch flex-1 pointer-events-none"
                 >
-                  <div class="flex flex-col justify-between gap-6">
+                  <div class="flex flex-col justify-between gap-6 min-w-0">
                     <div class="space-y-4">
                       <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="font-mono text-label-md text-muted flex flex-wrap items-center gap-x-2">
@@ -132,7 +132,7 @@ const CORE_STACK_FILTERS = ['all', 'Angular', 'Spring Boot', 'PostgreSQL'] as co
 
                   <!-- Nested Tonal Impact Surface -->
                   <div
-                    class="rounded-[20px] bg-surface-box/85 p-6 flex flex-col justify-between gap-6"
+                    class="rounded-[20px] bg-surface-box/85 p-5 sm:p-6 flex flex-col justify-between gap-6 min-w-0"
                   >
                     <div class="flex items-center justify-between gap-3">
                       <span class="font-mono text-[12px] text-muted">
@@ -190,7 +190,7 @@ const CORE_STACK_FILTERS = ['all', 'Angular', 'Spring Boot', 'PostgreSQL'] as co
                 </div>
               } @else {
                 <!-- Balanced 2-Column Bento Card -->
-                <div class="p-7 sm:p-8 flex-1 flex flex-col justify-between gap-6 pointer-events-none">
+                <div class="p-5 sm:p-8 flex-1 flex flex-col justify-between gap-6 pointer-events-none min-w-0">
                   <div class="space-y-3.5">
                     <!-- Top Metadata + Role & External Actions -->
                     <div class="flex items-center justify-between gap-3">

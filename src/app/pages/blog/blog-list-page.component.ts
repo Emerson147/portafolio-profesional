@@ -175,16 +175,16 @@ const STATUS_ICONS: Record<BlogPost['status'], MaterialIconName> = {
                 <article
                   #blogCardEl
                   [attr.data-blog-slug]="post.slug"
-                  class="blog-card card-tonal rounded-[28px] overflow-hidden flex flex-col justify-between group"
+                  class="blog-card card-tonal rounded-[28px] overflow-hidden flex flex-col justify-between group min-w-0"
                   [class.md:col-span-2]="isFeatured"
                   [class.lg:col-span-3]="isFeatured"
                 >
                   @if (isFeatured) {
                     <!-- Featured Wide Editorial Guide -->
                     <div
-                      class="p-7 sm:p-9 grid grid-cols-1 lg:grid-cols-[1.45fr_1fr] gap-7 lg:gap-9 items-stretch flex-1"
+                      class="p-5 sm:p-9 grid grid-cols-1 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] gap-6 lg:gap-9 items-stretch flex-1"
                     >
-                      <div class="flex flex-col justify-between gap-5">
+                      <div class="flex flex-col justify-between gap-5 min-w-0">
                         <div class="space-y-4">
                           <div
                             class="flex flex-wrap items-center gap-2.5 font-mono text-label-md text-muted"
@@ -222,7 +222,7 @@ const STATUS_ICONS: Record<BlogPost['status'], MaterialIconName> = {
                       </div>
 
                       <div
-                        class="rounded-[20px] bg-surface-box/85 p-6 flex flex-col justify-between gap-5"
+                        class="rounded-[20px] bg-surface-box/85 p-5 sm:p-6 flex flex-col justify-between gap-5 min-w-0"
                       >
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 font-mono">
                           <div>

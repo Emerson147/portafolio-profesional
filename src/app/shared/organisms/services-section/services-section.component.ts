@@ -26,7 +26,7 @@ const SOLUTION_ICONS: MaterialIconName[] = ['deployed_code', 'palette', 'archite
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           @for (item of localizedSolutions(); track item.title; let i = $index) {
             <article
-              class="card-tonal rounded-[28px] p-7 sm:p-8 flex flex-col justify-between gap-6 group"
+              class="card-tonal rounded-[28px] p-5 sm:p-8 flex flex-col justify-between gap-6 group min-w-0"
             >
               <div class="space-y-5">
                 <!-- Index + Category Icon -->
